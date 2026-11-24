@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface Cake3DSceneProps {
@@ -15,63 +16,6 @@ interface CandleVisual {
   smokeMesh: THREE.Mesh;
   baseY: number;
   phase: number;
-}
-
-function createFrostingTexture(baseHex: string, fleckHex: string): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = baseHex;
-  ctx.fillRect(0, 0, 256, 256);
-
-  ctx.fillStyle = fleckHex;
-  for (let i = 0; i < 420; i++) {
-    const x = (Math.sin(i * 12.9898) * 43758.5453) % 1;
-    const y = (Math.sin(i * 78.233) * 19341.123) % 1;
-    const px = Math.abs(x) * 256;
-    const py = Math.abs(y) * 256;
-    const r = 0.7 + (i % 3) * 0.45;
-    ctx.globalAlpha = 0.08 + (i % 4) * 0.02;
-    ctx.beginPath();
-    ctx.arc(px, py, r, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
-function createTwentyBadgeTexture(): THREE.CanvasTexture {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d')!;
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, 256, 256);
-
-  ctx.strokeStyle = '#F3D299';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.arc(128, 128, 110, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.save();
-  ctx.translate(128, 128);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillStyle = '#172B4D';
-  ctx.font = 'bold 116px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('20', 0, 6);
-  ctx.restore();
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
 }
 
 export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
@@ -186,153 +130,6 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     const cakeGroup = new THREE.Group();
     scene.add(cakeGroup);
 
-    // Procedural Textures
-    const navyTex = createFrostingTexture('#172B4D', '#29487D');
-    const whiteTex = createFrostingTexture('#FFFFFF', '#E8EEF5');
-    const badgeTex = createTwentyBadgeTexture();
-    const maxAniso = renderer.capabilities.getMaxAnisotropy();
-    navyTex.anisotropy = maxAniso;
-    whiteTex.anisotropy = maxAniso;
-    badgeTex.anisotropy = maxAniso;
-
-    // Materials
-    const porcelainMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.2,
-      metalness: 0.1,
-    });
-    const navyFrostingMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: navyTex,
-      roughness: 0.72,
-      metalness: 0.02,
-    });
-    const whiteFrostingMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: whiteTex,
-      roughness: 0.65,
-      metalness: 0.02,
-    });
-    const goldPipingMat = new THREE.MeshStandardMaterial({
-      color: 0xf3d299,
-      roughness: 0.45,
-      metalness: 0.05,
-    });
-    const goldAccentMat = new THREE.MeshStandardMaterial({
-      color: 0xe9c98a,
-      roughness: 0.25,
-      metalness: 0.85,
-    });
-    const badgeMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      map: badgeTex,
-      roughness: 0.35,
-      metalness: 0.1,
-    });
-
-    // Contact shadow disc
-    const shadowDiscGeo = new THREE.CircleGeometry(2.3, 36);
-    const shadowDiscMat = new THREE.MeshBasicMaterial({
-      color: 0x070e1d,
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false,
-    });
-    const shadowDisc = new THREE.Mesh(shadowDiscGeo, shadowDiscMat);
-    shadowDisc.rotation.x = -Math.PI / 2;
-    shadowDisc.position.y = 0.015;
-    cakeGroup.add(shadowDisc);
-
-    // 1. Porcelain Cake Pedestal Stand (LatheGeometry)
-    const standProfile = [
-      new THREE.Vector2(0, 0),
-      new THREE.Vector2(1.05, 0),
-      new THREE.Vector2(1.02, 0.08),
-      new THREE.Vector2(0.45, 0.18),
-      new THREE.Vector2(0.28, 0.42),
-      new THREE.Vector2(0.32, 0.54),
-      new THREE.Vector2(1.85, 0.62),
-      new THREE.Vector2(1.92, 0.7),
-      new THREE.Vector2(1.82, 0.72),
-      new THREE.Vector2(0, 0.72),
-    ];
-    const standGeo = new THREE.LatheGeometry(standProfile, 48);
-    const standMesh = new THREE.Mesh(standGeo, porcelainMat);
-    standMesh.castShadow = true;
-    standMesh.receiveShadow = true;
-    cakeGroup.add(standMesh);
-
-    // 2. Tier 1 (Bottom Midnight Navy Tier)
-    const tier1Geo = new THREE.CylinderGeometry(1.42, 1.46, 0.88, 48);
-    const tier1Mesh = new THREE.Mesh(tier1Geo, navyFrostingMat);
-    tier1Mesh.position.y = 0.72 + 0.44;
-    tier1Mesh.castShadow = true;
-    tier1Mesh.receiveShadow = true;
-    cakeGroup.add(tier1Mesh);
-
-    // Gold base ribbon around Tier 1
-    const ribbon1Geo = new THREE.TorusGeometry(1.45, 0.03, 12, 48);
-    const ribbon1Mesh = new THREE.Mesh(ribbon1Geo, goldAccentMat);
-    ribbon1Mesh.rotation.x = Math.PI / 2;
-    ribbon1Mesh.position.y = 0.75;
-    cakeGroup.add(ribbon1Mesh);
-
-    // Piped Warm Gold pearls around Tier 1 top edge (InstancedMesh)
-    const pearlGeo = new THREE.SphereGeometry(0.065, 14, 14);
-    const pearlCount1 = 24;
-    const pearls1 = new THREE.InstancedMesh(pearlGeo, goldPipingMat, pearlCount1);
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < pearlCount1; i++) {
-      const a = (i / pearlCount1) * Math.PI * 2;
-      dummy.position.set(Math.cos(a) * 1.41, 1.6, Math.sin(a) * 1.41);
-      dummy.scale.setScalar(1);
-      dummy.updateMatrix();
-      pearls1.setMatrixAt(i, dummy.matrix);
-    }
-    pearls1.instanceMatrix.needsUpdate = true;
-    pearls1.computeBoundingSphere();
-    cakeGroup.add(pearls1);
-
-    // 3. Tier 2 (Top White Tier)
-    const tier2Geo = new THREE.CylinderGeometry(0.98, 1.01, 0.76, 48);
-    const tier2Mesh = new THREE.Mesh(tier2Geo, whiteFrostingMat);
-    tier2Mesh.position.y = 1.6 + 0.38;
-    tier2Mesh.castShadow = true;
-    tier2Mesh.receiveShadow = true;
-    cakeGroup.add(tier2Mesh);
-
-    // Warm Gold ribbon band around Tier 2
-    const band2Geo = new THREE.CylinderGeometry(1.015, 1.02, 0.14, 48);
-    const band2Mesh = new THREE.Mesh(band2Geo, goldPipingMat);
-    band2Mesh.position.y = 1.68;
-    cakeGroup.add(band2Mesh);
-
-    // Piped pearls on top edge of Tier 2
-    const pearlCount2 = 18;
-    const pearls2 = new THREE.InstancedMesh(pearlGeo, goldPipingMat, pearlCount2);
-    for (let i = 0; i < pearlCount2; i++) {
-      const a = (i / pearlCount2) * Math.PI * 2;
-      dummy.position.set(Math.cos(a) * 0.96, 2.36, Math.sin(a) * 0.96);
-      dummy.scale.setScalar(0.85);
-      dummy.updateMatrix();
-      pearls2.setMatrixAt(i, dummy.matrix);
-    }
-    pearls2.instanceMatrix.needsUpdate = true;
-    pearls2.computeBoundingSphere();
-    cakeGroup.add(pearls2);
-
-    // Front "20" medallion crest
-    const medallionGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.06, 32);
-    const medallion = new THREE.Mesh(medallionGeo, badgeMat);
-    medallion.rotation.x = Math.PI / 2;
-    medallion.position.set(0, 1.16, 1.45);
-    cakeGroup.add(medallion);
-
-    const medallionRimGeo = new THREE.TorusGeometry(0.325, 0.025, 12, 32);
-    const medallionRim = new THREE.Mesh(medallionRimGeo, goldAccentMat);
-    medallionRim.position.set(0, 1.16, 1.47);
-    cakeGroup.add(medallionRim);
-
     // 4. Five Candles with interactive raycast hitboxes + animated flames + smoke wisps
     const candleGroup = new THREE.Group();
     cakeGroup.add(candleGroup);
@@ -358,7 +155,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
       const radius = 0.48;
       const cx = Math.sin(angle) * radius;
       const cz = Math.cos(angle) * radius * 0.65 - 0.1;
-      const topY = 2.36;
+      const topY = 3.5;
 
       const candleMat = new THREE.MeshStandardMaterial({
         color: candleColors[i],
@@ -562,6 +359,42 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     };
     window.addEventListener('resize', handleResize);
 
+    // Real cake model (Fruit Cake Draft by Rixael, CC BY) loaded locally and normalized.
+    let cakeTopY = 3.5;
+    const loader = new GLTFLoader();
+    loader.load(
+      new URL('./fruit_cake_draft.glb', import.meta.url).href,
+      (gltf) => {
+        if (disposed) return;
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const scale = 4.6 / Math.max(size.x, size.z);
+
+        model.scale.setScalar(scale);
+        model.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+        model.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            const mesh = obj as THREE.Mesh;
+            mesh.castShadow = !isSoftwareGl;
+            mesh.receiveShadow = !isSoftwareGl;
+          }
+        });
+        cakeGroup.add(model);
+
+        cakeTopY = size.y * scale;
+        candleGroup.position.y = cakeTopY - 4.25;
+        candleGlow.position.y = cakeTopY - 0.05;
+        controls.target.set(0, cakeTopY * 0.48, 0);
+        controls.update();
+        needsOrbitRender = true;
+        if (!isSoftwareGl) renderer.compile(scene, camera);
+      },
+      undefined,
+      () => setWebglFallback(true)
+    );
+
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
     }
@@ -590,9 +423,6 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
           }
         }
       });
-      navyTex.dispose();
-      whiteTex.dispose();
-      badgeTex.dispose();
       envTexture.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -671,6 +501,9 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
       />
       <p className="mt-2 text-center text-xs text-white/60">
         Drag to rotate the cake{candlesLit ? ' · Tap any candle flame to blow it out' : ''}
+      </p>
+      <p className="mt-1 text-center text-[10px] text-white/40">
+        Cake model: Fruit Cake Draft by Rixael · CC BY
       </p>
     </div>
   );
