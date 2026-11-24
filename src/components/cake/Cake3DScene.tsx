@@ -130,7 +130,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     const cakeGroup = new THREE.Group();
     scene.add(cakeGroup);
 
-    // 20 Candles: 7 around the top tier rim, 13 around the middle tier rim.
+    // Candles around the top tier rim.
     const candleGroup = new THREE.Group();
     cakeGroup.add(candleGroup);
 
@@ -153,8 +153,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     // Top tier: 7 candles on the round rim (smaller radius).
     // Middle tier: 13 candles on the wider round rim, slightly lower.
     const placements = [
-      { count: 7, radius: 1.2, topY: 2.05, scale: 0.85 },
-      { count: 13, radius: 2.0, topY: 0.9, scale: 0.9 },
+      { count: 4, radius: 1.2, topY: 2.05, scale: 0.85 },
     ];
 
     let candleIndex = 0;
