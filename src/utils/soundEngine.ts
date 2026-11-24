@@ -1,0 +1,266 @@
+type SfxKind =
+  | 'unlock'
+  | 'click'
+  | 'blow'
+  | 'wish'
+  | 'confetti'
+  | 'bonk'
+  | 'miss'
+  | 'grab'
+  | 'win'
+  | 'ping'
+  | 'error'
+  | 'pinata-hit'
+  | 'pinata-break';
+
+const SESSION_KEY_BGM_MUTED = 'aryan20_bgm_muted';
+const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
+
+class SoundEngine {
+  private ctx: AudioContext | null = null;
+  private bgmAudio: HTMLAudioElement | null = null;
+  private bgmAvailable = true;
+  private bgmPlaying = false;
+  private bgmMuted = false;
+  private sfxMuted = false;
+  private lastSfxTime: Record<string, number> = {};
+  private listeners = new Set<() => void>();
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      try {
+        this.bgmMuted = sessionStorage.getItem(SESSION_KEY_BGM_MUTED) === 'true';
+        this.sfxMuted = sessionStorage.getItem(SESSION_KEY_SFX_MUTED) === 'true';
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private notify() {
+    for (const fn of this.listeners) fn();
+  }
+
+  getState() {
+    return {
+      bgmPlaying: this.bgmPlaying,
+      bgmMuted: this.bgmMuted,
+      sfxMuted: this.sfxMuted,
+      bgmAvailable: this.bgmAvailable,
+    };
+  }
+
+  initBgm(src: string) {
+    if (typeof window === 'undefined' || this.bgmAudio) return;
+    const audio = new Audio();
+    audio.src = src;
+    audio.loop = true;
+    audio.preload = 'none';
+    audio.volume = 0.42;
+    audio.muted = this.bgmMuted;
+
+    audio.addEventListener('error', () => {
+      // Missing audio file must never break the experience
+      this.bgmAvailable = false;
+      this.bgmPlaying = false;
+      this.notify();
+    });
+
+    audio.addEventListener('play', () => {
+      this.bgmPlaying = true;
+      this.notify();
+    });
+
+    audio.addEventListener('pause', () => {
+      this.bgmPlaying = false;
+      this.notify();
+    });
+
+    this.bgmAudio = audio;
+  }
+
+  async toggleBgmPlay(): Promise<void> {
+    if (!this.bgmAudio || !this.bgmAvailable) return;
+    if (this.bgmPlaying) {
+      this.bgmAudio.pause();
+    } else {
+      try {
+        await this.bgmAudio.play();
+      } catch {
+        // Browser autoplay blocked or file unavailable; fail silently
+        this.bgmPlaying = false;
+        this.notify();
+      }
+    }
+  }
+
+  async tryStartBgmOnUserGesture(): Promise<void> {
+    if (!this.bgmAudio || !this.bgmAvailable || this.bgmMuted || this.bgmPlaying) return;
+    try {
+      await this.bgmAudio.play();
+    } catch {
+      // Missing file or autoplay policy; remain paused quietly
+    }
+  }
+
+  toggleBgmMute() {
+    this.bgmMuted = !this.bgmMuted;
+    if (this.bgmAudio) {
+      this.bgmAudio.muted = this.bgmMuted;
+    }
+    try {
+      sessionStorage.setItem(SESSION_KEY_BGM_MUTED, String(this.bgmMuted));
+    } catch {
+      // Ignore
+    }
+    this.notify();
+  }
+
+  toggleSfxMute() {
+    this.sfxMuted = !this.sfxMuted;
+    try {
+      sessionStorage.setItem(SESSION_KEY_SFX_MUTED, String(this.sfxMuted));
+    } catch {
+      // Ignore
+    }
+    this.notify();
+  }
+
+  private getAudioContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return null;
+    if (!this.ctx) {
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  playSfx(kind: SfxKind) {
+    if (this.sfxMuted) return;
+    const nowMs = performance.now();
+    const minCooldown = kind === 'pinata-hit' || kind === 'bonk' ? 55 : 90;
+    if (this.lastSfxTime[kind] && nowMs - this.lastSfxTime[kind] < minCooldown) {
+      return; // Prevent overlapping rapid bursts
+    }
+    this.lastSfxTime[kind] = nowMs;
+
+    const ctx = this.getAudioContext();
+    if (!ctx) return;
+
+    const t = ctx.currentTime;
+
+    switch (kind) {
+      case 'click':
+        this.tone(ctx, 540, 620, 0.045, 'sine', 0.05, t);
+        break;
+      case 'unlock':
+        this.tone(ctx, 440, 440, 0.12, 'triangle', 0.09, t);
+        this.tone(ctx, 554.37, 554.37, 0.14, 'triangle', 0.09, t + 0.09);
+        this.tone(ctx, 659.25, 659.25, 0.22, 'triangle', 0.1, t + 0.18);
+        break;
+      case 'blow':
+        this.noiseBurst(ctx, 0.32, 0.08, t);
+        break;
+      case 'wish':
+        this.tone(ctx, 523.25, 523.25, 0.18, 'sine', 0.08, t);
+        this.tone(ctx, 659.25, 659.25, 0.18, 'sine', 0.08, t + 0.08);
+        this.tone(ctx, 783.99, 783.99, 0.25, 'sine', 0.09, t + 0.16);
+        this.tone(ctx, 1046.5, 1046.5, 0.38, 'sine', 0.08, t + 0.24);
+        break;
+      case 'confetti':
+        this.tone(ctx, 392, 784, 0.16, 'triangle', 0.1, t);
+        this.tone(ctx, 587.33, 1174.66, 0.22, 'sine', 0.08, t + 0.08);
+        break;
+      case 'bonk':
+        this.tone(ctx, 290, 520, 0.09, 'triangle', 0.12, t);
+        break;
+      case 'miss':
+        this.tone(ctx, 220, 140, 0.12, 'sine', 0.07, t);
+        break;
+      case 'grab':
+        this.tone(ctx, 320, 420, 0.1, 'triangle', 0.07, t);
+        break;
+      case 'win':
+        this.tone(ctx, 523.25, 523.25, 0.12, 'triangle', 0.1, t);
+        this.tone(ctx, 659.25, 659.25, 0.12, 'triangle', 0.1, t + 0.1);
+        this.tone(ctx, 783.99, 783.99, 0.24, 'triangle', 0.11, t + 0.2);
+        break;
+      case 'ping':
+        this.tone(ctx, 880, 920, 0.11, 'sine', 0.09, t);
+        break;
+      case 'error':
+        this.tone(ctx, 190, 145, 0.18, 'sawtooth', 0.06, t);
+        break;
+      case 'pinata-hit':
+        this.tone(ctx, 360, 220, 0.075, 'triangle', 0.11, t);
+        break;
+      case 'pinata-break':
+        this.noiseBurst(ctx, 0.22, 0.12, t);
+        this.tone(ctx, 523.25, 1046.5, 0.28, 'triangle', 0.11, t + 0.05);
+        break;
+    }
+  }
+
+  private tone(
+    ctx: AudioContext,
+    startFreq: number,
+    endFreq: number,
+    duration: number,
+    type: OscillatorType,
+    volume: number,
+    startTime: number
+  ) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(startFreq, startTime);
+    if (endFreq !== startFreq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), startTime + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+  }
+
+  private noiseBurst(ctx: AudioContext, duration: number, volume: number, startTime: number) {
+    const sampleRate = ctx.sampleRate;
+    const length = Math.floor(sampleRate * duration);
+    const buffer = ctx.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.4));
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(900, startTime);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    source.start(startTime);
+  }
+}
+
+export const soundEngine = new SoundEngine();
