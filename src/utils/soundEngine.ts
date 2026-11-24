@@ -11,7 +11,8 @@ type SfxKind =
   | 'ping'
   | 'error'
   | 'pinata-hit'
-  | 'pinata-break';
+  | 'pinata-break'
+  | 'punch';
 
 const SESSION_KEY_BGM_MUTED = 'aryan20_bgm_muted';
 const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
@@ -19,6 +20,7 @@ const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private bgmAudio: HTMLAudioElement | null = null;
+  private punchAudio: HTMLAudioElement | null = null;
   private bgmAvailable = true;
   private bgmPlaying = false;
   private bgmMuted = false;
@@ -148,6 +150,19 @@ class SoundEngine {
 
   playSfx(kind: SfxKind) {
     if (this.sfxMuted) return;
+    if (kind === 'punch') {
+      if (typeof Audio === 'undefined') return;
+      if (!this.punchAudio) {
+        this.punchAudio = new Audio(new URL('../games/kittens/punch-gaming-sound-effect-hd_RzlG1GE.mp3', import.meta.url).href);
+        this.punchAudio.preload = 'auto';
+        this.punchAudio.volume = 0.55;
+      }
+      const audio = this.punchAudio.cloneNode() as HTMLAudioElement;
+      audio.muted = this.sfxMuted;
+      void audio.play().catch(() => {});
+      return;
+    }
+
     const nowMs = performance.now();
     const minCooldown = kind === 'pinata-hit' || kind === 'bonk' ? 55 : 90;
     if (this.lastSfxTime[kind] && nowMs - this.lastSfxTime[kind] < minCooldown) {

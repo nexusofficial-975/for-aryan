@@ -147,7 +147,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
     const result = evaluateHamsterTap(target);
 
     if (result.scored) {
-      soundEngine.playSfx('bonk');
+      soundEngine.playSfx('punch');
       scoreRef.current += result.pointsDelta;
       setScore(scoreRef.current);
       setHits((h) => h + 1);
