@@ -150,10 +150,9 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     const hitboxes: THREE.Mesh[] = [];
     const candleColors = [0xf3d299, 0xffffff, 0xf3d299, 0xffffff];
 
-    // Top tier: 7 candles on the round rim (smaller radius).
-    // Middle tier: 13 candles on the wider round rim, slightly lower.
+    // Candles sit on the top tier; exact height is set from the loaded model below.
     const placements = [
-      { count: 4, radius: 1.2, topY: 2.05, scale: 0.85 },
+      { count: 4, radius: 0.3, topY: 0, scale: 0.62 },
     ];
 
     let candleIndex = 0;
@@ -399,9 +398,10 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
         });
         cakeGroup.add(model);
 
-        cakeTopY = size.y * scale;
-        candleGroup.position.y = 0;
-        candleGlow.position.y = cakeTopY - 0.05;
+        // Candles sit on the top tier just under the decorative fruit.
+        const candleBaseY = cakeTopY - 0.7;
+        candleGroup.position.y = candleBaseY;
+        candleGlow.position.y = candleBaseY + 0.55;
         controls.target.set(0, cakeTopY * 0.48, 0);
         controls.update();
         needsOrbitRender = true;
