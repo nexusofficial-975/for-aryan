@@ -7,13 +7,12 @@
   --color-navy-card: #1F3863;
   --color-navy-elevated: #29487D;
 
-  /* 30% Dusty Pink */
-  --color-pink-primary: #D98DA3;
-  --color-pink-secondary: #E4AAB9;
-  --color-pink-tint: #F8E8ED;
-
-  /* 10% Gold / Amber / Bone */
+  /* 30% Warm Gold */
   --color-gold-warm: #F3D299;
+  --color-gold-light: #FBE3B3;
+  --color-gold-tint: #FDF3DC;
+
+  /* 10% Amber / Ember / Bone */
   --color-gold-molten: #FFB24D;
   --color-ember: #FF7A18;
   --color-bone: #F4F1EA;
@@ -29,14 +28,13 @@
   --color-bg-surface-hover: var(--color-navy-elevated);
   --color-text-primary: #FFFFFF;
   --color-text-on-surface: #FFFFFF;
-  --color-text-on-surface-secondary: var(--color-pink-secondary);
-  --color-text-secondary: var(--color-pink-secondary);
-  --color-text-accent: var(--color-pink-primary);
+  --color-text-on-surface-secondary: var(--color-gold-light);
+  --color-text-secondary: var(--color-gold-light);
+  --color-text-accent: var(--color-gold-warm);
   --color-text-gold: var(--color-gold-warm);
-  --color-text-on-pink: var(--color-navy-deep);
   --color-text-on-gold: var(--color-navy-deep);
   --color-border: var(--color-navy-elevated);
-  --color-accent-primary: var(--color-pink-primary);
+  --color-accent-primary: var(--color-gold-warm);
   --color-accent-gold: var(--color-gold-molten);
 }
 
@@ -104,7 +102,7 @@
     transform: translateY(-2px);
   }
 
-  /* Primary button - pink */
+  /* Primary button - gold */
   .btn-primary {
     background: var(--color-accent-primary);
     color: var(--color-navy-deep);
@@ -112,13 +110,14 @@
     padding: 0.75rem 1.5rem;
     font-weight: 600;
     font-family: var(--font-sans);
-    transition: all 150ms ease-out;
+    transition: background-color 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
     border: none;
     cursor: pointer;
+    animation: goldShine 4s ease-in-out infinite;
   }
 
   .btn-primary:hover {
-    background: var(--color-pink-secondary);
+    background: var(--color-gold-light);
     transform: translateY(-1px);
   }
 
@@ -146,7 +145,7 @@
 
   .btn-ghost:hover {
     border-color: var(--color-accent-primary);
-    background: rgba(217, 141, 163, 0.1);
+    background: rgba(243, 210, 153, 0.1);
   }
 
   /* Gold accent button */
@@ -157,9 +156,10 @@
     padding: 0.75rem 1.5rem;
     font-weight: 600;
     font-family: var(--font-sans);
-    transition: all 150ms ease-out;
+    transition: background-color 150ms ease-out, transform 150ms ease-out, box-shadow 150ms ease-out;
     border: none;
     cursor: pointer;
+    animation: goldShine 4s ease-in-out infinite;
   }
 
   .btn-gold:hover {
@@ -200,12 +200,23 @@
   }
 }
 
+@keyframes goldShine {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(243, 210, 153, 0);
+    filter: brightness(1);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(243, 210, 153, 0.35);
+    filter: brightness(1.06);
+  }
+}
+
 @keyframes starShine {
   0%, 100% {
     text-shadow: 0 0 1px rgba(255, 255, 255, 0.28), 0 0 12px rgba(255, 255, 255, 0.12);
   }
   50% {
-    text-shadow: 0 0 2px rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 255, 255, 0.22), 0 0 38px rgba(217, 141, 163, 0.12);
+    text-shadow: 0 0 2px rgba(255, 255, 255, 0.45), 0 0 22px rgba(255, 255, 255, 0.22), 0 0 38px rgba(243, 210, 153, 0.12);
   }
 }
 
@@ -233,11 +244,11 @@
 
 @keyframes glowPulse {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(217, 141, 163, 0.15);
+    box-shadow: 0 0 20px rgba(243, 210, 153, 0.15);
     opacity: 1;
   }
   50% {
-    box-shadow: 0 0 40px rgba(217, 141, 163, 0.4);
+    box-shadow: 0 0 40px rgba(243, 210, 153, 0.4);
     opacity: 0.9;
   }
 }
@@ -421,6 +432,8 @@
   .animate-heart-beat,
   .animate-shimmer,
   .animate-page-enter,
+  .btn-primary,
+  .btn-gold,
   .font-display:not(.animate-soft-fade-in),
   .font-display.animate-soft-fade-in {
     animation: none !important;
@@ -475,7 +488,7 @@
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, #ffffff, #d98da3, #ffffff);
+  background: linear-gradient(90deg, #ffffff, #f3d299, #ffffff);
   background-size: 200% auto;
   color: transparent;
   -webkit-background-clip: text;

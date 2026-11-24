@@ -69,7 +69,7 @@ export function BirthdayPage({
           {/* Balloons floating near cake */}
           <div className="absolute -top-16 -left-8 sm:-top-24 sm:-left-12">
             <div className="relative animate-balloon-float" style={{ animationDelay: '0s' }}>
-              <div className="w-10 h-12 bg-[#D98DA3] rounded-full rounded-t-lg shadow-lg rotate-12"></div>
+              <div className="w-10 h-12 bg-[#F3D299] rounded-full rounded-t-lg shadow-lg rotate-12"></div>
               <div className="w-0.5 h-8 bg-white/40 absolute top-full left-1/2 -translate-x-1/2" />
             </div>
             <div className="relative animate-balloon-float" style={{ animationDelay: '1.2s', left: '40px' }}>
@@ -83,11 +83,11 @@ export function BirthdayPage({
           </div>
           <div className="absolute -top-12 -right-8 sm:-top-20 sm:-right-12">
             <div className="relative animate-balloon-float" style={{ animationDelay: '0.6s' }}>
-              <div className="w-10 h-12 bg-[#E4AAB9] rounded-full rounded-t-lg shadow-lg rotate-[-10deg]"></div>
+              <div className="w-10 h-12 bg-[#FBE3B3] rounded-full rounded-t-lg shadow-lg rotate-[-10deg]"></div>
               <div className="w-0.5 h-8 bg-white/40 absolute top-full left-1/2 -translate-x-1/2" />
             </div>
             <div className="relative animate-balloon-float" style={{ animationDelay: '1.8s', right: '40px' }}>
-              <div className="w-10 h-12 bg-[#D98DA3] rounded-full rounded-t-lg shadow-lg rotate-15"></div>
+              <div className="w-10 h-12 bg-[#F3D299] rounded-full rounded-t-lg shadow-lg rotate-15"></div>
               <div className="w-0.5 h-8 bg-white/40 absolute top-full left-1/2 -translate-x-1/2" />
             </div>
           </div>
@@ -95,7 +95,7 @@ export function BirthdayPage({
           <ScrollFormBlock direction="scale">
             <div className="surface-card p-4 sm:p-6">
               <div className="mx-auto max-w-2xl text-center">
-                <p className="text-xs font-medium tracking-[0.2em] text-[#D98DA3] uppercase mb-2">
+                <p className="text-xs font-medium tracking-[0.2em] text-[#F3D299] uppercase mb-2">
                   Candlelight Moment
                 </p>
                 <h2 className="mt-1 font-display text-3xl font-semibold text-white sm:text-4xl">
@@ -132,7 +132,7 @@ export function BirthdayPage({
 
                 {cakePhase === 'blown' ? (
                   <div className="flex flex-col items-center gap-3 text-center">
-                    <div className="inline-flex items-center gap-2 text-sm font-medium text-[#E4AAB9] animate-glow-pulse">
+                    <div className="inline-flex items-center gap-2 text-sm font-medium text-[#FBE3B3] animate-glow-pulse">
                       <Flame className="h-5 w-5 opacity-60" />
                       <span>Make a wish…</span>
                     </div>
@@ -142,7 +142,7 @@ export function BirthdayPage({
                       onClick={handleWishMade}
                       className="btn-primary inline-flex items-center gap-2 px-8 py-3 text-base"
                     >
-                      <Sparkles className="h-5 w-5 text-[#D98DA3]" />
+                      <Sparkles className="h-5 w-5 text-[#F3D299]" />
                       <span>Wish made</span>
                     </button>
                   </div>
@@ -150,7 +150,7 @@ export function BirthdayPage({
 
                 {cakePhase === 'wished' ? (
                   <div className="flex flex-col items-center gap-3">
-                    <p className="font-display text-xl font-medium text-[#E4AAB9] animate-soft-fade-in">
+                    <p className="font-display text-xl font-medium text-[#FBE3B3] animate-soft-fade-in">
                       Happy 20th Birthday, Aryan!
                     </p>
                     <button

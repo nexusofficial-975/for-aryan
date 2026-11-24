@@ -157,8 +157,8 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
   if (phase === 'instructions') {
     return (
       <div className="mx-auto max-w-xl surface-card p-6 sm:p-8 animate-page-enter">
-        <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-[#D98DA3] uppercase mb-2 animate-shimmer">
-          <span className="w-8 h-8 rounded-full bg-[#D98DA3]/20 flex items-center justify-center text-[#172B4D] text-xs font-bold">
+        <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-[#F3D299] uppercase mb-2 animate-shimmer">
+          <span className="w-8 h-8 rounded-full bg-[#F3D299]/20 flex items-center justify-center text-[#172B4D] text-xs font-bold">
             02
           </span>
           <span>Quiz</span>
@@ -200,12 +200,12 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
     const percentage = Math.round((score / (QUESTIONS.length * 10)) * 100);
     return (
       <div className="mx-auto max-w-xl surface-card p-6 sm:p-8 text-center animate-page-enter">
-        <Heart className="mb-3 w-12 h-12 text-[#D98DA3] animate-heart-beat" />
+        <Heart className="mb-3 w-12 h-12 text-[#F3D299] animate-heart-beat" />
         <h2 className="font-display text-3xl font-semibold text-white">
           Quiz Complete!
         </h2>
         <p className="mt-2 text-xl text-white/90">
-          You scored <span className="text-[#D98DA3] font-bold">{score}</span> points
+          You scored <span className="text-[#F3D299] font-bold">{score}</span> points
         </p>
         <p className="mt-1 text-sm text-white/75">
           {percentage}% correct — {percentage >= 80 ? 'Aryan would be proud!' : 'Almost perfect!'}
@@ -248,11 +248,11 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
           <span className="block text-[11px] font-medium tracking-wider text-white/60 uppercase">
             Score
           </span>
-          <span className="font-mono text-2xl font-semibold text-[#D98DA3]">{score}</span>
+          <span className="font-mono text-2xl font-semibold text-[#F3D299]">{score}</span>
         </div>
         <div className="w-full h-1.5 mt-2 bg-[#0E1B33] rounded-full overflow-hidden">
           <div
-            className="h-full bg-[#D98DA3] transition-[width] duration-1000"
+            className="h-full bg-[#F3D299] transition-[width] duration-1000"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -277,11 +277,11 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
                 className={`w-full text-left px-5 py-4 rounded-xl border transition-all duration-300 ${
                   isAnswered
                     ? isCorrect
-                      ? 'border-[#D98DA3] bg-[#D98DA3]/20 text-white'
+                      ? 'border-[#F3D299] bg-[#F3D299]/20 text-white'
                       : isWrong
                       ? 'border-[#FF7A18] bg-[#FF7A18]/10 text-white'
                       : 'border-white/15 bg-[#172B4D] text-white/80'
-                    : 'border-white/15 bg-[#1F3863] text-white hover:border-[#D98DA3]/50 hover:bg-[#29487D] hover-lift'
+                    : 'border-white/15 bg-[#1F3863] text-white hover:border-[#F3D299]/50 hover:bg-[#29487D] hover-lift'
                 }`}
               >
                 {showResult && isCorrect && <Check className="w-4 h-4 mr-2" />}
@@ -292,7 +292,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
           })}
         </div>
         {isAnswered && question.explanation && (
-          <p className="mt-3 text-sm text-[#E4AAB9] animate-soft-fade-in">
+          <p className="mt-3 text-sm text-[#FBE3B3] animate-soft-fade-in">
             {isCorrect ? 'Correct! ' : 'Wrong answer. '}{question.explanation}
           </p>
         )}
@@ -303,7 +303,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
           {timeLeft}s
         </span>
         {isAnswered ? (
-          <span className="text-xs font-medium text-[#D98DA3]">
+          <span className="text-xs font-medium text-[#F3D299]">
             Next question…
           </span>
         ) : null}

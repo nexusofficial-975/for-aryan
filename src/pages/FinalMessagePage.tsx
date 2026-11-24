@@ -20,7 +20,7 @@ export function FinalMessagePage({
     >
       <article className="mx-auto w-full max-w-[66ch] surface-modal p-6 sm:p-10 sm:py-12 animate-soft-fade-in">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#172B4D]/12 pb-3">
-          <span className="text-xs font-semibold tracking-[0.2em] text-[#D98DA3] uppercase">
+          <span className="text-xs font-semibold tracking-[0.2em] text-[#F3D299] uppercase">
             {finalMessagePage.eyebrow}
           </span>
           {finalMessagePage.isPlaceholder ? (
@@ -46,7 +46,7 @@ export function FinalMessagePage({
           <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
             {finalMessagePage.closingLine}
           </p>
-          <p className="mt-2 text-sm font-medium text-[#D98DA3]">
+          <p className="mt-2 text-sm font-medium text-[#F3D299]">
             {finalMessagePage.signatureLine}
           </p>
         </footer>
@@ -61,7 +61,7 @@ export function FinalMessagePage({
           }}
           className="btn-ghost inline-flex items-center gap-2 text-sm"
         >
-          <RotateCcw className="h-4 w-4 text-[#D98DA3]" />
+          <RotateCcw className="h-4 w-4 text-[#F3D299]" />
           <span>Return to Celebration</span>
         </button>
 

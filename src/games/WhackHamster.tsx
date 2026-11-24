@@ -177,8 +177,8 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
   if (phase === 'instructions') {
     return (
       <div className="mx-auto max-w-xl surface-card p-6 sm:p-8 animate-page-enter">
-        <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-[#D98DA3] uppercase mb-2 animate-shimmer">
-          <span className="w-8 h-8 rounded-full bg-[#D98DA3]/20 flex items-center justify-center text-[#172B4D] text-xs font-bold">
+        <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-[#F3D299] uppercase mb-2 animate-shimmer">
+          <span className="w-8 h-8 rounded-full bg-[#F3D299]/20 flex items-center justify-center text-[#172B4D] text-xs font-bold">
             01
           </span>
           <span>Reflexes</span>
@@ -239,7 +239,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
             <span
               data-testid="whack-timer"
               className={`font-mono text-2xl font-semibold ${
-                timeLeft <= 5 && phase === 'playing' ? 'text-[#D98DA3] animate-glow-pulse' : 'text-white'
+                timeLeft <= 5 && phase === 'playing' ? 'text-[#F3D299] animate-glow-pulse' : 'text-white'
               }`}
             >
               {timeLeft}s
@@ -256,14 +256,14 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
               type="button"
               onClick={() => handleHoleTap(idx)}
               aria-label={hole.active ? `Funny face in burrow ${idx + 1}` : `Empty burrow ${idx + 1}`}
-              className={`relative flex h-28 sm:h-32 flex-col items-center justify-end overflow-hidden rounded-2xl border transition-all duration-300 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D98DA3] ${
+              className={`relative flex h-28 sm:h-32 flex-col items-center justify-end overflow-hidden rounded-2xl border transition-all duration-300 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3D299] ${
                 hole.missFlash
-                  ? 'border-[#D98DA3]/60 bg-[#0E1B33]'
+                  ? 'border-[#F3D299]/60 bg-[#0E1B33]'
                   : 'border-white/15 bg-[#132442] hover:border-white/30 hover-lift'
               }`}
             >
               {hole.hit ? (
-                <span className="absolute top-2 z-20 font-mono text-xs font-bold text-[#D98DA3] animate-soft-fade-in">
+                <span className="absolute top-2 z-20 font-mono text-xs font-bold text-[#F3D299] animate-soft-fade-in">
                   +10
                 </span>
               ) : null}
@@ -295,7 +295,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
         </div>
       ) : (
         <div className="mt-6 surface-card p-6 text-center animate-soft-fade-in">
-          <p className="text-xs font-medium tracking-widest text-[#D98DA3] uppercase mb-2">
+          <p className="text-xs font-medium tracking-widest text-[#F3D299] uppercase mb-2">
             Time&apos;s Up
           </p>
           <h3 className="mt-1 font-display text-3xl font-semibold text-white">

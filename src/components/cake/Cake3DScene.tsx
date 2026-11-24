@@ -53,7 +53,7 @@ function createTwentyBadgeTexture(): THREE.CanvasTexture {
   ctx.fillStyle = '#FFFFFF';
   ctx.fillRect(0, 0, 256, 256);
 
-  ctx.strokeStyle = '#D98DA3';
+  ctx.strokeStyle = '#F3D299';
   ctx.lineWidth = 10;
   ctx.beginPath();
   ctx.arc(128, 128, 110, 0, Math.PI * 2);
@@ -174,7 +174,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0xd98da3, 0.9);
+    const rimLight = new THREE.DirectionalLight(0xf3d299, 0.9);
     rimLight.position.set(-4.2, 3.8, -3.8);
     scene.add(rimLight);
 
@@ -213,8 +213,8 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
       roughness: 0.65,
       metalness: 0.02,
     });
-    const pinkPipingMat = new THREE.MeshStandardMaterial({
-      color: 0xd98da3,
+    const goldPipingMat = new THREE.MeshStandardMaterial({
+      color: 0xf3d299,
       roughness: 0.45,
       metalness: 0.05,
     });
@@ -277,10 +277,10 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     ribbon1Mesh.position.y = 0.75;
     cakeGroup.add(ribbon1Mesh);
 
-    // Piped Dusty Pink pearls around Tier 1 top edge (InstancedMesh)
+    // Piped Warm Gold pearls around Tier 1 top edge (InstancedMesh)
     const pearlGeo = new THREE.SphereGeometry(0.065, 14, 14);
     const pearlCount1 = 24;
-    const pearls1 = new THREE.InstancedMesh(pearlGeo, pinkPipingMat, pearlCount1);
+    const pearls1 = new THREE.InstancedMesh(pearlGeo, goldPipingMat, pearlCount1);
     const dummy = new THREE.Object3D();
     for (let i = 0; i < pearlCount1; i++) {
       const a = (i / pearlCount1) * Math.PI * 2;
@@ -301,15 +301,15 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     tier2Mesh.receiveShadow = true;
     cakeGroup.add(tier2Mesh);
 
-    // Dusty Pink ribbon band around Tier 2
+    // Warm Gold ribbon band around Tier 2
     const band2Geo = new THREE.CylinderGeometry(1.015, 1.02, 0.14, 48);
-    const band2Mesh = new THREE.Mesh(band2Geo, pinkPipingMat);
+    const band2Mesh = new THREE.Mesh(band2Geo, goldPipingMat);
     band2Mesh.position.y = 1.68;
     cakeGroup.add(band2Mesh);
 
     // Piped pearls on top edge of Tier 2
     const pearlCount2 = 18;
-    const pearls2 = new THREE.InstancedMesh(pearlGeo, pinkPipingMat, pearlCount2);
+    const pearls2 = new THREE.InstancedMesh(pearlGeo, goldPipingMat, pearlCount2);
     for (let i = 0; i < pearlCount2; i++) {
       const a = (i / pearlCount2) * Math.PI * 2;
       dummy.position.set(Math.cos(a) * 0.96, 2.36, Math.sin(a) * 0.96);
@@ -351,7 +351,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
 
     const candleVisuals: CandleVisual[] = [];
     const hitboxes: THREE.Mesh[] = [];
-    const candleColors = [0xd98da3, 0xffffff, 0xd98da3, 0xffffff, 0xd98da3];
+    const candleColors = [0xf3d299, 0xffffff, 0xf3d299, 0xffffff, 0xf3d299];
 
     for (let i = 0; i < 5; i++) {
       const angle = ((i - 2) / 2) * 0.58;
@@ -615,13 +615,13 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
           {/* Bottom Tier */}
           <rect x="92" y="156" width="176" height="62" rx="10" fill="#172B4D" stroke="#29487D" strokeWidth="2" />
           <rect x="92" y="208" width="176" height="6" fill="#E9C98A" />
-          <circle cx="180" cy="187" r="20" fill="#FFFFFF" stroke="#D98DA3" strokeWidth="3" />
+          <circle cx="180" cy="187" r="20" fill="#FFFFFF" stroke="#F3D299" strokeWidth="3" />
           <text x="180" y="193" textAnchor="middle" fill="#172B4D" fontSize="18" fontWeight="700" fontFamily="Georgia, serif">
             20
           </text>
           {/* Top Tier */}
           <rect x="118" y="102" width="124" height="54" rx="10" fill="#FFFFFF" />
-          <rect x="118" y="138" width="124" height="10" fill="#D98DA3" />
+          <rect x="118" y="138" width="124" height="10" fill="#F3D299" />
           {/* 5 Candles */}
           {[136, 158, 180, 202, 224].map((cx, idx) => (
             <g
@@ -635,7 +635,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
                 width="8"
                 height="38"
                 rx="3"
-                fill={idx % 2 === 0 ? '#D98DA3' : '#F2F5FA'}
+                fill={idx % 2 === 0 ? '#F3D299' : '#F2F5FA'}
                 stroke="#172B4D"
                 strokeWidth="1"
               />

@@ -13,7 +13,7 @@ interface Particle {
   delay: number;
 }
 
-const COLORS = ['#D98DA3', '#FFFFFF', '#E4AAB9', '#F3D299', '#FFB24D', '#29487D'];
+const COLORS = ['#F3D299', '#FFFFFF', '#FBE3B3', '#F3D299', '#FFB24D', '#29487D'];
 
 export function FloatingParticles() {
   const [particles, setParticles] = useState<Particle[]>([]);

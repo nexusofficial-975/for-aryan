@@ -43,14 +43,14 @@ export function DevPanel({ enabled, onEnable, onDisable, onGoTo }: DevPanelProps
           {enabled ? (
             <>
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[10px] font-semibold tracking-[0.18em] text-[#D98DA3] uppercase">
+                <span className="text-[10px] font-semibold tracking-[0.18em] text-[#F3D299] uppercase">
                   Dev mode on
                 </span>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Close dev panel"
-                  className="rounded p-0.5 text-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-[#D98DA3]"
+                  className="rounded p-0.5 text-white/60 hover:text-white focus-visible:outline-2 focus-visible:outline-[#F3D299]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -61,7 +61,7 @@ export function DevPanel({ enabled, onEnable, onDisable, onGoTo }: DevPanelProps
                     key={stage.id}
                     type="button"
                     onClick={() => onGoTo(stage.id)}
-                    className="rounded-lg border border-white/15 bg-[#1F3863] px-2 py-1.5 text-[11px] font-medium text-white hover:border-[#D98DA3]/60 focus-visible:outline-2 focus-visible:outline-[#D98DA3]"
+                    className="rounded-lg border border-white/15 bg-[#1F3863] px-2 py-1.5 text-[11px] font-medium text-white hover:border-[#F3D299]/60 focus-visible:outline-2 focus-visible:outline-[#F3D299]"
                   >
                     {stage.label}
                   </button>
@@ -70,14 +70,14 @@ export function DevPanel({ enabled, onEnable, onDisable, onGoTo }: DevPanelProps
               <button
                 type="button"
                 onClick={onDisable}
-                className="mt-2 w-full rounded-lg border border-white/15 px-2 py-1.5 text-[11px] text-white/70 hover:text-white focus-visible:outline-2 focus-visible:outline-[#D98DA3]"
+                className="mt-2 w-full rounded-lg border border-white/15 px-2 py-1.5 text-[11px] text-white/70 hover:text-white focus-visible:outline-2 focus-visible:outline-[#F3D299]"
               >
                 Exit dev mode
               </button>
             </>
           ) : (
             <form onSubmit={handleSubmit}>
-              <label htmlFor="dev-password" className="block text-[10px] font-semibold tracking-[0.18em] text-[#D98DA3] uppercase">
+              <label htmlFor="dev-password" className="block text-[10px] font-semibold tracking-[0.18em] text-[#F3D299] uppercase">
                 Dev access
               </label>
               <input
@@ -90,12 +90,12 @@ export function DevPanel({ enabled, onEnable, onDisable, onGoTo }: DevPanelProps
                 }}
                 placeholder="Dev key"
                 autoComplete="off"
-                className="mt-2 w-full rounded-lg border border-white/20 bg-[#132442] px-2.5 py-1.5 text-xs text-white placeholder:text-white/40 focus:border-[#D98DA3] focus:outline-none"
+                className="mt-2 w-full rounded-lg border border-white/20 bg-[#132442] px-2.5 py-1.5 text-xs text-white placeholder:text-white/40 focus:border-[#F3D299] focus:outline-none"
               />
               {error ? <p className="mt-1 text-[10px] text-[#FFB24D]">Wrong dev key</p> : null}
               <button
                 type="submit"
-                className="mt-2 w-full rounded-lg bg-[#D98DA3] px-2 py-1.5 text-[11px] font-semibold text-[#172B4D] hover:bg-[#E4AAB9] focus-visible:outline-2 focus-visible:outline-[#D98DA3]"
+                className="mt-2 w-full rounded-lg bg-[#F3D299] px-2 py-1.5 text-[11px] font-semibold text-[#172B4D] hover:bg-[#FBE3B3] focus-visible:outline-2 focus-visible:outline-[#F3D299]"
               >
                 Enable
               </button>
@@ -109,9 +109,9 @@ export function DevPanel({ enabled, onEnable, onDisable, onGoTo }: DevPanelProps
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={enabled ? 'Open dev navigation' : 'Open dev access'}
-        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-[#D98DA3] ${
+        className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-semibold tracking-wider focus-visible:outline-2 focus-visible:outline-[#F3D299] ${
           enabled
-            ? 'border-[#D98DA3]/60 bg-[#D98DA3]/15 text-[#D98DA3]'
+            ? 'border-[#F3D299]/60 bg-[#F3D299]/15 text-[#F3D299]'
             : 'border-white/10 bg-[#0E1B33]/70 text-white/40 hover:text-white/70'
         }`}
       >

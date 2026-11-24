@@ -59,7 +59,7 @@ export function PictureRailGallery({
   return (
     <section ref={contentRef} className={`mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-8 ${className ?? ""}`}>
       {eyebrow && (
-        <p className="text-xs font-medium tracking-[0.2em] text-[#D98DA3] uppercase mb-2">{eyebrow}</p>
+        <p className="text-xs font-medium tracking-[0.2em] text-[#F3D299] uppercase mb-2">{eyebrow}</p>
       )}
       {heading && (
         <h1 className="font-display text-3xl font-semibold text-white sm:text-4xl mb-4">{heading}</h1>
@@ -74,7 +74,7 @@ export function PictureRailGallery({
             key={item.id}
             type="button"
             onClick={() => (openIndex === i ? closeImage() : setOpenIndex(i))}
-            className={`aspect-square rounded-xl overflow-hidden border border-white/10 transition-all duration-300 ${openIndex === i ? "border-[#D98DA3] shadow-[0_0_25px_rgba(217,141,163,0.4)]" : "bg-[#132442] hover:border-[#D98DA3]/50 hover-lift"}`}
+            className={`aspect-square rounded-xl overflow-hidden border border-white/10 transition-all duration-300 ${openIndex === i ? "border-[#F3D299] shadow-[0_0_25px_rgba(243,210,153,0.4)]" : "bg-[#132442] hover:border-[#F3D299]/50 hover-lift"}`}
           >
             <div className="relative w-full h-full overflow-hidden">
               <img
@@ -83,7 +83,7 @@ export function PictureRailGallery({
                 className="w-full h-full object-cover transition-opacity duration-300"
                 onError={(e) => {
                   (e.currentTarget as HTMLImageElement).src =
-                    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><text x='50%' y='50%' font-size='40' text-anchor='middle' fill='%23D98DA3'>%E2%9D%A4</text></svg>";
+                    "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><text x='50%' y='50%' font-size='40' text-anchor='middle' fill='%23F3D299'>%E2%9D%A4</text></svg>";
                 }}
               />
               <div className="absolute inset-0 bg-black/20 group-hover:bg-black/0 transition-opacity" />

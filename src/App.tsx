@@ -85,7 +85,7 @@ export default function App() {
 
         const color = new THREE.Color();
         const c = Math.random();
-        if (c < 0.4) color.setHex(0xd98da3);
+        if (c < 0.4) color.setHex(0xffb24d);
         else if (c < 0.7) color.setHex(0xf3d299);
         else color.setHex(0xffffff);
         colors[j * 3] = color.r;
@@ -140,7 +140,7 @@ export default function App() {
       uniforms: {
         time: { value: 0 },
         color1: { value: new THREE.Color(0x0e1b33) },
-        color2: { value: new THREE.Color(0xd98da3) },
+        color2: { value: new THREE.Color(0xf3d299) },
         opacity: { value: 0.25 },
       },
       vertexShader: `

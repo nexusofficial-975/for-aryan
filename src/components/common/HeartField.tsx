@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 
 const HEARTS = ['❤️', '🤍', '💖', '✨', '🕊️'];
 const COLORS = [
-  'var(--color-pink-primary)',
-  'var(--color-pink-secondary)',
+  'var(--color-gold-warm)',
+  'var(--color-gold-light)',
   'var(--color-gold-warm)',
   'var(--color-bone)',
 ];

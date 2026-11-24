@@ -116,8 +116,8 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
   if (phase === 'instructions') {
     return (
       <div className="mx-auto max-w-xl surface-card p-6 sm:p-8 animate-page-enter">
-        <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-[#D98DA3] uppercase mb-2 animate-shimmer">
-          <span className="w-8 h-8 rounded-full bg-[#D98DA3]/20 flex items-center justify-center text-[#172B4D] text-xs font-bold">
+        <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-[#F3D299] uppercase mb-2 animate-shimmer">
+          <span className="w-8 h-8 rounded-full bg-[#F3D299]/20 flex items-center justify-center text-[#172B4D] text-xs font-bold">
             03
           </span>
           <span>Memory</span>
@@ -158,12 +158,12 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
   if (phase === 'complete') {
     return (
       <div className="mx-auto max-w-xl surface-card p-6 sm:p-8 text-center animate-page-enter">
-        <Heart className="mb-3 w-12 h-12 text-[#D98DA3] animate-heart-beat" />
+        <Heart className="mb-3 w-12 h-12 text-[#F3D299] animate-heart-beat" />
         <h2 className="font-display text-3xl font-semibold text-white">
           All Pairs Found!
         </h2>
         <p className="mt-2 text-xl text-white/90">
-          You completed it in <span className="text-[#D98DA3] font-bold">{moves}</span> moves.
+          You completed it in <span className="text-[#F3D299] font-bold">{moves}</span> moves.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
@@ -210,7 +210,7 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
             <span className="block text-[11px] font-medium tracking-wider text-white/60 uppercase">
               Pairs
             </span>
-            <span className="font-mono text-2xl font-semibold text-[#D98DA3]">
+            <span className="font-mono text-2xl font-semibold text-[#F3D299]">
               {matchedCount} / {PAIR_COUNT}
             </span>
           </div>
@@ -226,10 +226,10 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
             onClick={() => flipCard(card.id)}
             className={`aspect-square rounded-xl overflow-hidden transition-all duration-500 ${
               card.matched
-                ? 'bg-[#D98DA3]/20 border-[#D98DA3] shadow-[0_0_15px_rgba(217,141,163,0.3)]'
+                ? 'bg-[#F3D299]/20 border-[#F3D299] shadow-[0_0_15px_rgba(243,210,153,0.3)]'
                 : card.flipped
-                ? 'bg-[#1F3863] border-[#D98DA3]/50'
-                : 'bg-[#132442] border-white/15 hover:border-[#D98DA3]/40 hover-lift'
+                ? 'bg-[#1F3863] border-[#F3D299]/50'
+                : 'bg-[#132442] border-white/15 hover:border-[#F3D299]/40 hover-lift'
             }`}
           >
             {card.flipped || card.matched ? (
@@ -238,11 +238,11 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
                 alt={`Kitten ${card.id}`}
                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
                 onError={(e) => {
-                  e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><text x="50%" y="50%" font-size="40" text-anchor="middle" dy=".35em" fill="%23D98DA3">%E2%9D%A4</text></svg>';
+                  e.currentTarget.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><text x="50%" y="50%" font-size="40" text-anchor="middle" dy=".35em" fill="%23F3D299">%E2%9D%A4</text></svg>';
                 }}
               />
             ) : (
-              <Heart className="w-10 h-10 text-[#D98DA3]/40" />
+              <Heart className="w-10 h-10 text-[#F3D299]/40" />
             )}
           </button>
         ))}

@@ -61,7 +61,7 @@ export function ArcadePage({
     <main data-stage="arcade" className="animate-stage-enter mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
       <div className="flex flex-col gap-4 border-b border-white/15 pb-4 sm:flex-row sm:items-end sm:justify-between animate-soft-fade-in">
         <div>
-          <p className="text-xs font-medium tracking-[0.2em] text-[#D98DA3] uppercase mb-1">
+          <p className="text-xs font-medium tracking-[0.2em] text-[#F3D299] uppercase mb-1">
             Birthday Mini Arcade
           </p>
           <h1 className="font-display text-3xl font-semibold text-white sm:text-4xl">
@@ -90,7 +90,7 @@ export function ArcadePage({
             <article
               key={game.id}
               data-testid={`game-card-${game.id}`}
-              className="flex flex-col justify-between surface-card p-4 sm:p-5 transition-colors hover:border-[#D98DA3]/50 group"
+              className="flex flex-col justify-between surface-card p-4 sm:p-5 transition-colors hover:border-[#F3D299]/50 group"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 text-xs mb-2">
@@ -99,7 +99,7 @@ export function ArcadePage({
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 font-medium ${
-                      isDone ? 'text-[#D98DA3]' : 'text-white/75'
+                      isDone ? 'text-[#F3D299]' : 'text-white/75'
                     }`}
                   >
                     {isDone ? (
@@ -168,7 +168,7 @@ export function ArcadePage({
             }}
             className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
               unlocked
-                ? 'bg-[#D98DA3] text-[#172B4D] hover:bg-[#E4AAB9] active:scale-[0.98]'
+                ? 'bg-[#F3D299] text-[#172B4D] hover:bg-[#FBE3B3] active:scale-[0.98]'
                 : 'cursor-not-allowed border border-white/15 bg-white/5 text-white/40'
             }`}
           >

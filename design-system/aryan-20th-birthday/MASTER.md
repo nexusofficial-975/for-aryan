@@ -2,7 +2,7 @@
 
 **status:** source of truth  
 **style:** angelcore × cloud-trance (ethereal/divine primary, hyperpop accent)  
-**palette rule:** 60-30-10 (60% navy void, 30% dusty pink, 10% gold/amber accent)  
+**palette rule:** 60-30-10 (60% navy void, 30% warm gold, 10% gold/amber accent)  
 **mood:** clean, simple, professional, heart-touching, beautiful, premium  
 **not a web game:** no arcade energy, no chaotic bursts, no playful shaking. editorial, quiet, emotional.
 
@@ -18,12 +18,12 @@
 | `--navy-card` | `#1f3863` | cards, modals, raised surfaces |
 | `--navy-elevated` | `#29487d` | hover states, borders, subtle dividers |
 
-### 30% — dusty pink (secondary)
+### 30% — warm gold (secondary)
 | token | hex | usage |
 |-------|-----|-------|
-| `--pink-primary` | `#d98da3` | primary ctas, active states, brand highlights |
-| `--pink-secondary` | `#e4aab9` | secondary text, soft accents, disabled states |
-| `--pink-tint` | `#f8e8ed` | light pink backgrounds, subtle fills |
+| `--gold-warm` | `#f3d299` | primary ctas, active states, brand highlights |
+| `--gold-light` | `#fbe3b3` | secondary text, soft accents, disabled states |
+| `--gold-tint` | `#fdf3dc` | light gold backgrounds, subtle fills |
 
 ### 10% — gold / amber / bone (accent — confined to this band only)
 | token | hex | usage |
@@ -40,11 +40,11 @@
 | `--bg-surface` | `--navy-card` | card / modal background |
 | `--bg-surface-hover` | `--navy-elevated` | hovered surfaces |
 | `--text-primary` | `#ffffff` | primary body text |
-| `--text-secondary` | `--pink-secondary` | secondary / muted text |
-| `--text-accent` | `--pink-primary` | accent text, links |
+| `--text-secondary` | `--gold-light` | secondary / muted text |
+| `--text-accent` | `--gold-warm` | accent text, links |
 | `--text-gold` | `--gold-warm` | gold text, micro-copy |
 | `--border` | `--navy-elevated` | borders, dividers |
-| `--accent-primary` | `--pink-primary` | primary buttons, active indicators |
+| `--accent-primary` | `--gold-warm` | primary buttons, active indicators |
 | `--accent-gold` | `--gold-molten` | gold accents, hearts, sparks |
 
 **rule:** gold (`--gold-molten`, `--ember`) and iridescent accents live **only** inside the 10% band. never in 60% or 30% areas.
@@ -95,7 +95,7 @@
 |--------|-------|-------|
 | `--shadow-soft` | `0 4px 20px rgba(0,0,0,0.3)` | cards, subtle elevation |
 | `--shadow-deep` | `0 8px 40px rgba(0,0,0,0.4)` | modals, overlays |
-| `--shadow-glow` | `0 0 30px rgba(255, 215, 0, 0.15)` | pink accent glow |
+| `--shadow-glow` | `0 0 30px rgba(255, 215, 0, 0.15)` | gold accent glow |
 
 ---
 
@@ -136,7 +136,7 @@ hearts and emojis are **ambient decoration only** — never ui controls, never d
 ### selected emojis
 | emoji | role | frequency |
 |-------|------|-----------|
-| `❤️` | primary heart (red/pink accent) | rare, key moments |
+| `❤️` | primary heart (red/gold accent) | rare, key moments |
 | `🤍` | white heart (navy background) | occasional, soft |
 | `💖` | sparkling heart (gold accent) | very rare, celebratory |
 | `✨` | sparkle (accent glow) | occasional, subtle |
@@ -148,7 +148,7 @@ hearts and emojis are **ambient decoration only** — never ui controls, never d
 - fade in at bottom, fade out at top
 - max 3–5 particles on screen at once
 - disabled under `prefers-reduced-motion`
-- colors: `--pink-primary`, `--gold-warm`, `--bone` only
+- colors: `--gold-warm`, `--gold-warm`, `--bone` only
 
 ---
 
@@ -156,9 +156,9 @@ hearts and emojis are **ambient decoration only** — never ui controls, never d
 
 ### lock screen
 - centered card, `--radius-xl`, `--shadow-deep`
-- passcode input: `--radius-md`, border `--border`, focus ring `--pink-primary`
+- passcode input: `--radius-md`, border `--border`, focus ring `--gold-warm`
 - unlock button: `--accent-primary` background, `--navy-deep` text
-- error state: shake removed, replaced with subtle slide + `--pink-primary` border flash
+- error state: shake removed, replaced with subtle slide + `--gold-warm` border flash
 - show/hide toggle: icon button with `--text-secondary`
 
 ### birthday page
@@ -168,14 +168,14 @@ hearts and emojis are **ambient decoration only** — never ui controls, never d
 - phase transitions: lit → blown → wished, smooth crossfade, no jarring cuts
 
 ### arcade page
-- game cards: `--radius-lg`, `--border`, hover border `--pink-primary`
+- game cards: `--radius-lg`, `--border`, hover border `--gold-warm`
 - progress counter: mono font, `--text-accent`
 - continue gate: locked state subtle, unlocked state `--accent-primary`
 - no game-like chaos in the gallery itself
 
 ### memories page
 - **photo frames (filled):** `--radius-xl`, `--shadow-soft`, object-cover, lazy load
-- **placeholder frames (empty):** `--radius-xl`, dashed `--border` in `--pink-secondary`, soft glow, suggested path label in mono
+- **placeholder frames (empty):** `--radius-xl`, dashed `--border` in `--gold-light`, soft glow, suggested path label in mono
 - every frame — filled or empty — gets equal premium treatment
 - scroll-form chapters, editorial layout, left/right alternation
 
@@ -207,7 +207,7 @@ hearts and emojis are **ambient decoration only** — never ui controls, never d
 | rule | implementation |
 |------|---------------|
 | contrast | 4.5:1 minimum on all text |
-| focus rings | visible `--pink-primary` outline-2 on all interactive elements |
+| focus rings | visible `--gold-warm` outline-2 on all interactive elements |
 | touch targets | 44×44px minimum on all buttons and inputs |
 | keyboard nav | all functions reachable via tab/enter/space |
 | aria labels | all icon buttons (cake candles, audio, passcode toggle) |

@@ -36,9 +36,9 @@ function MemoryVisualFrame({
   return (
     <div
       data-testid={`memory-placeholder-${memory.id}`}
-      className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#D98DA3]/45 bg-[#132442] p-6 text-center animate-glow-pulse"
+      className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#F3D299]/45 bg-[#132442] p-6 text-center animate-glow-pulse"
     >
-      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#1F3863] text-[#D98DA3] mb-4">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/15 bg-[#1F3863] text-[#F3D299] mb-4">
         <ImageIcon className="h-5 w-5" aria-hidden="true" />
       </div>
       <p className="font-display text-lg font-medium text-white">
@@ -47,7 +47,7 @@ function MemoryVisualFrame({
       <p className="mt-1 text-xs text-white/60">
         Placeholder frame for Jiya&apos;s photograph
       </p>
-      <p className="mt-3 font-mono text-[11px] text-[#E4AAB9]/80">
+      <p className="mt-3 font-mono text-[11px] text-[#FBE3B3]/80">
         {memory.suggestedAssetPath}
       </p>
     </div>
@@ -59,7 +59,7 @@ export function MemoriesPage({ onContinueToFinalMessage }: MemoriesPageProps) {
     <main data-stage="memories" className="animate-stage-enter pb-28">
       {/* Header */}
       <section className="mx-auto max-w-5xl px-5 pt-14 pb-12 sm:px-8 sm:pt-20 animate-soft-fade-in">
-        <p className="text-xs font-medium tracking-[0.2em] text-[#D98DA3] uppercase mb-2">
+        <p className="text-xs font-medium tracking-[0.2em] text-[#F3D299] uppercase mb-2">
           {SITE_CONTENT.memoriesPage.eyebrow}
         </p>
         <h1 className="font-display text-4xl font-semibold text-white sm:text-5xl lg:text-6xl [text-wrap:balance] animate-soft-fade-in">
@@ -87,7 +87,7 @@ export function MemoriesPage({ onContinueToFinalMessage }: MemoriesPageProps) {
                         {memory.title}
                       </h2>
                       {memory.date ? (
-                        <span className="text-xs font-medium text-[#D98DA3]">{memory.date}</span>
+                        <span className="text-xs font-medium text-[#F3D299]">{memory.date}</span>
                       ) : null}
                     </div>
                     <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/85">
@@ -126,7 +126,7 @@ export function MemoriesPage({ onContinueToFinalMessage }: MemoriesPageProps) {
       <section className="mx-auto mt-8 max-w-3xl px-4 text-center sm:px-6 animate-soft-fade-in">
         <ScrollFormBlock direction="up">
           <div className="surface-card p-6 sm:p-8">
-            <p className="text-xs font-medium tracking-[0.2em] text-[#D98DA3] uppercase mb-2">
+            <p className="text-xs font-medium tracking-[0.2em] text-[#F3D299] uppercase mb-2">
               Final Chapter
             </p>
             <h2 className="mt-2 font-display text-3xl font-semibold text-white sm:text-3xl">

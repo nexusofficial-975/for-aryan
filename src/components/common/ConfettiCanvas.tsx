@@ -18,7 +18,7 @@ interface Particle {
   shape: 'rect' | 'circle';
 }
 
-const PALETTE = ['#D98DA3', '#FFFFFF', '#E4AAB9', '#1F3863', '#F3D299'];
+const PALETTE = ['#F3D299', '#FFFFFF', '#FBE3B3', '#1F3863', '#F3D299'];
 
 export function ConfettiCanvas({ burstKey }: ConfettiCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
