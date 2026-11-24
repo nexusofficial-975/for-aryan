@@ -518,9 +518,6 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
       <p className="mt-2 text-center text-xs text-white/60">
         Drag to rotate the cake{candlesLit ? ' · Tap any candle flame to blow it out' : ''}
       </p>
-      <p className="mt-1 text-center text-[10px] text-white/40">
-        Cake model: Fruit Cake Draft by Rixael · CC BY
-      </p>
     </div>
   );
 }

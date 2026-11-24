@@ -1,5 +1,9 @@
 # Aryan's 20th Birthday Experience
 
+## Credits
+
+- 3D cake model: **Fruit Cake Draft** by **Rixael** — [Sketchfab](https://sketchfab.com/3d-models/fruit-cake-draft-f0a6f98137364c0ca5b95880d8c32b0d) — CC BY.
+
 A multi-stage, client-side interactive birthday website designed for **Aryan** (turning 20 on **December 11, 2026**), structured so **Jiya** can drop in her personal photographs, memory notes, final birthday letter, and background music from one central configuration file.
 
 ---
