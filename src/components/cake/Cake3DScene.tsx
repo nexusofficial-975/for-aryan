@@ -90,16 +90,16 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     scene.environment = envTexture;
     pmremGenerator.dispose();
 
-    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 40);
-    camera.position.set(0, 3.2, 6.2);
+    const camera = new THREE.PerspectiveCamera(44, width / height, 0.1, 40);
+    camera.position.set(0, 3.6, 7.2);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enablePan = false;
     controls.enableZoom = false;
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.06;
-    controls.minPolarAngle = Math.PI * 0.2;
-    controls.maxPolarAngle = Math.PI * 0.48;
+    controls.minPolarAngle = Math.PI * 0.14;
+    controls.maxPolarAngle = Math.PI * 0.52;
     controls.target.set(0, 1.35, 0);
     controls.update();
 
@@ -130,16 +130,16 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     const cakeGroup = new THREE.Group();
     scene.add(cakeGroup);
 
-    // 4. Five Candles with interactive raycast hitboxes + animated flames + smoke wisps
+    // 20 Candles: 7 around the top tier rim, 13 around the middle tier rim.
     const candleGroup = new THREE.Group();
     cakeGroup.add(candleGroup);
 
-    const candleBodyGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.55, 18);
-    const wickGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.07, 8);
-    const flameOuterGeo = new THREE.ConeGeometry(0.058, 0.18, 14);
-    const flameInnerGeo = new THREE.ConeGeometry(0.03, 0.11, 12);
-    const smokeGeo = new THREE.SphereGeometry(0.05, 10, 10);
-    const hitboxGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.9, 10);
+    const candleBodyGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.42, 14);
+    const wickGeo = new THREE.CylinderGeometry(0.01, 0.01, 0.06, 6);
+    const flameOuterGeo = new THREE.ConeGeometry(0.05, 0.15, 12);
+    const flameInnerGeo = new THREE.ConeGeometry(0.026, 0.09, 10);
+    const smokeGeo = new THREE.SphereGeometry(0.045, 8, 8);
+    const hitboxGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.72, 8);
 
     const wickMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
     const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xff9f3f });
@@ -148,61 +148,78 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
 
     const candleVisuals: CandleVisual[] = [];
     const hitboxes: THREE.Mesh[] = [];
-    const candleColors = [0xf3d299, 0xffffff, 0xf3d299, 0xffffff, 0xf3d299];
+    const candleColors = [0xf3d299, 0xffffff, 0xf3d299, 0xffffff];
 
-    for (let i = 0; i < 5; i++) {
-      const angle = ((i - 2) / 2) * 0.58;
-      const radius = 0.48;
-      const cx = Math.sin(angle) * radius;
-      const cz = Math.cos(angle) * radius * 0.65 - 0.1;
-      const topY = 3.5;
+    // Top tier: 7 candles on the round rim (smaller radius).
+    // Middle tier: 13 candles on the wider round rim, slightly lower.
+    const placements = [
+      { count: 7, radius: 0.66, topY: 3.05, scale: 0.85 },
+      { count: 13, radius: 1.55, topY: 0.95, scale: 0.9 },
+    ];
 
-      const candleMat = new THREE.MeshStandardMaterial({
-        color: candleColors[i],
-        roughness: 0.42,
-        metalness: 0.05,
-      });
+    let candleIndex = 0;
+    for (const tier of placements) {
+      for (let i = 0; i < tier.count; i++) {
+        const angle = (i / tier.count) * Math.PI * 2 - Math.PI / 2;
+        const cx = Math.cos(angle) * tier.radius;
+        const cz = Math.sin(angle) * tier.radius;
+        const topY = tier.topY;
+        const s = tier.scale;
 
-      const body = new THREE.Mesh(candleBodyGeo, candleMat);
-      body.position.set(cx, topY + 0.275, cz);
-      body.castShadow = true;
-      candleGroup.add(body);
+        const candleMat = new THREE.MeshStandardMaterial({
+          color: candleColors[candleIndex % candleColors.length],
+          roughness: 0.42,
+          metalness: 0.05,
+        });
 
-      const wick = new THREE.Mesh(wickGeo, wickMat);
-      wick.position.set(cx, topY + 0.58, cz);
-      candleGroup.add(wick);
+        const body = new THREE.Mesh(candleBodyGeo, candleMat);
+        body.position.set(cx, topY + 0.21 * s, cz);
+        body.scale.setScalar(s);
+        body.castShadow = true;
+        candleGroup.add(body);
 
-      const flameOuter = new THREE.Mesh(flameOuterGeo, flameOuterMat);
-      flameOuter.position.set(cx, topY + 0.71, cz);
-      candleGroup.add(flameOuter);
+        const wick = new THREE.Mesh(wickGeo, wickMat);
+        wick.position.set(cx, topY + 0.45 * s, cz);
+        wick.scale.setScalar(s);
+        candleGroup.add(wick);
 
-      const flameInner = new THREE.Mesh(flameInnerGeo, flameInnerMat);
-      flameInner.position.set(cx, topY + 0.68, cz);
-      candleGroup.add(flameInner);
+        const flameOuter = new THREE.Mesh(flameOuterGeo, flameOuterMat);
+        flameOuter.position.set(cx, topY + 0.56 * s, cz);
+        flameOuter.scale.setScalar(s);
+        candleGroup.add(flameOuter);
 
-      const smokeMat = new THREE.MeshBasicMaterial({
-        color: 0xdbe3f0,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-      });
-      const smokeMesh = new THREE.Mesh(smokeGeo, smokeMat);
-      smokeMesh.position.set(cx, topY + 0.65, cz);
-      candleGroup.add(smokeMesh);
+        const flameInner = new THREE.Mesh(flameInnerGeo, flameInnerMat);
+        flameInner.position.set(cx, topY + 0.53 * s, cz);
+        flameInner.scale.setScalar(s);
+        candleGroup.add(flameInner);
 
-      const hitbox = new THREE.Mesh(hitboxGeo, hitboxMat);
-      hitbox.position.set(cx, topY + 0.45, cz);
-      hitbox.layers.set(1);
-      candleGroup.add(hitbox);
-      hitboxes.push(hitbox);
+        const smokeMat = new THREE.MeshBasicMaterial({
+          color: 0xdbe3f0,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+        });
+        const smokeMesh = new THREE.Mesh(smokeGeo, smokeMat);
+        smokeMesh.position.set(cx, topY + 0.5 * s, cz);
+        smokeMesh.scale.setScalar(s);
+        candleGroup.add(smokeMesh);
 
-      candleVisuals.push({
-        flameOuter,
-        flameInner,
-        smokeMesh,
-        baseY: topY + 0.71,
-        phase: i * 1.3,
-      });
+        const hitbox = new THREE.Mesh(hitboxGeo, hitboxMat);
+        hitbox.position.set(cx, topY + 0.36 * s, cz);
+        hitbox.scale.setScalar(s);
+        hitbox.layers.set(1);
+        candleGroup.add(hitbox);
+        hitboxes.push(hitbox);
+
+        candleVisuals.push({
+          flameOuter,
+          flameInner,
+          smokeMesh,
+          baseY: topY + 0.56 * s,
+          phase: candleIndex * 0.9,
+        });
+        candleIndex += 1;
+      }
     }
 
     // Raycasting for clicking/tapping candles directly on the 3D cake
@@ -384,7 +401,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
         cakeGroup.add(model);
 
         cakeTopY = size.y * scale;
-        candleGroup.position.y = cakeTopY - 4.25;
+        candleGroup.position.y = cakeTopY - 3.05;
         candleGlow.position.y = cakeTopY - 0.05;
         controls.target.set(0, cakeTopY * 0.48, 0);
         controls.update();
