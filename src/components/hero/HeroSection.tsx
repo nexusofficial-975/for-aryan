@@ -1,105 +1,130 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SITE_CONTENT } from '../../data/content';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const dotSplit = (text: string) =>
-  text.split('').map((char, i) => (
-    <span key={i} className="opacity-0 origin-[50%_center] scale-y-0">
-      {char === ' ' ? '\u00A0' : char}
+const HEADLINE = 'Happy 20th Birthday, Aryan';
+
+/** Per-word spans for the editorial rise. */
+const splitWords = (text: string) =>
+  text.split(' ').map((word, i) => (
+    <span key={i} className="hero-word inline-block will-change-[transform,opacity]">
+      {word}&nbsp;
     </span>
   ));
 
 export function HeroSection() {
-  const heroRef = useRef<HTMLDivElement | null>(null);
+  const heroRef = useRef<HTMLElement | null>(null);
+  const kickerRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
-  const monoRef = useRef<HTMLParagraphElement | null>(null);
-  const dateRef = useRef<HTMLParagraphElement | null>(null);
-  const lineRef = useRef<HTMLDivElement | null>(null);
-  const revealRef = useRef<HTMLDivElement | null>(null);
+  const metaRef = useRef<HTMLDivElement | null>(null);
+  const ruleRef = useRef<HTMLDivElement | null>(null);
+  const glowRef = useRef<HTMLDivElement | null>(null);
   const [ready, setReady] = useState(false);
-
-  const date = useMemo(() => SITE_CONTENT.birthdayDate, []);
-
-  let scrollTrigger: ReturnType<typeof ScrollTrigger.create> | null = null;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
 
+      if (kickerRef.current) {
+        tl.fromTo(kickerRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6 }, 0);
+      }
       if (titleRef.current) {
-        const chars = titleRef.current.querySelectorAll('span');
         tl.fromTo(
-          chars,
-          { opacity: 0, y: 40, rotateX: 0, scale: 0.96 },
-          { opacity: 1, y: 0, rotateX: 0, scale: 1, duration: 0.32, stagger: 0.04, ease: 'power4.out' }
+          titleRef.current.querySelectorAll('.hero-word'),
+          { opacity: 0, yPercent: 115 },
+          { opacity: 1, yPercent: 0, duration: 0.9, stagger: 0.075 },
+          0.1
         );
       }
-
-      if (monoRef.current) {
-        tl.fromTo(monoRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out' }, 0.16);
+      if (ruleRef.current) {
+        tl.fromTo(ruleRef.current, { scaleX: 0 }, { scaleX: 1, duration: 0.9 }, 0.35);
+      }
+      if (metaRef.current) {
+        tl.fromTo(metaRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6 }, 0.65);
       }
 
-      if (lineRef.current) {
-        tl.fromTo(lineRef.current, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' }, 0.05);
-      }
-
-      if (revealRef.current) {
-        revealRef.current.style.height = '0';
-        revealRef.current.style.overflow = 'hidden';
-        tl.fromTo(revealRef.current, { height: 'auto' }, { height: 0, opacity: 0, duration: 0.8, ease: 'power3.out', onComplete: () => { revealRef.current!.style.height = ''; } }, 0);
-      }
-
-      scrollTrigger = ScrollTrigger.create({
-        trigger: heroRef.current!,
-        start: 'top top',
-        end: '+=1600',
-        onEnter: () => {
-          gsap.to(heroRef.current, { opacity: 1, duration: 0.4, ease: 'power2.out' });
-          tl.fromTo(lineRef.current, { opacity: 0, x: -60 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power2.out' }, 0.35);
+      gsap.to(glowRef.current, {
+        yPercent: -18,
+        opacity: 0.9,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: heroRef.current!,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
         },
-        once: true,
       });
-    }, []);
+    }, heroRef);
 
     setReady(true);
-    return () => {
-      ctx.revert();
-      if (scrollTrigger) scrollTrigger.kill();
-    };
-  }, [date]);
+    return () => ctx.revert();
+  }, []);
 
   return (
-    <section ref={heroRef} className="relative min-h-dvh w-full overflow-hidden bg-transparent pt-10 sm:pt-14" aria-labelledby="hero-title">
-      <div className="relative grid min-h-dvh grid-cols-1 grid-rows-[1fr] items-stretch px-4 text-white sm:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] sm:px-6">
-        <div className="relative flex items-end pb-6 sm:pb-8 sm:order-2">
-          <div className="relative" style={{ width: 'min(86%, 220px)' }}>
-            <p ref={dateRef} className="font-display text-lg font-semibold uppercase tracking-[0.25em] text-[#F3D299]">
-              {SITE_CONTENT.birthdayDate}
-            </p>
-            <div ref={lineRef} className="pointer-events-none absolute top-full left-0 -mt-1.5 h-0.5 w-1/3 origin-left rounded-full bg-[#FFB24D] opacity-0" />
-          </div>
-        </div>
+    <section
+      ref={heroRef}
+      className="relative flex min-h-dvh w-full items-center overflow-hidden bg-transparent px-5 py-16 text-white sm:px-8"
+      aria-labelledby="hero-title"
+    >
+      {/* Divine gold glow — the single warm light in the dark. */}
+      <div
+        ref={glowRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-1/4 left-1/2 h-[70vh] w-[80vw] max-w-[1100px] -translate-x-1/2 rounded-full opacity-50 blur-[110px]"
+        style={{
+          background:
+            'radial-gradient(ellipse at center, rgba(255,178,77,0.18) 0%, rgba(243,210,153,0.08) 35%, transparent 70%)',
+        }}
+      />
 
-        <div className="relative row-start-1 col-start-2 flex flex-col items-start justify-end gap-2 pb-6 pt-4 pl-2 text-base text-white/80 sm:pt-8 sm:pl-4 sm:text-lg">
-          <h1
-            id="hero-title"
-            ref={titleRef}
-            className="font-display [text-wrap:balance] text-5xl font-semibold tracking-tight leading-[0.98] sm:text-6xl lg:text-[3.25rem]"
-            style={{ transform: 'rotateX(-14deg) rotateZ(2deg)', transformStyle: 'preserve-3d', opacity: 0 }}
-          >
-            {dotSplit('Happy 20th Birthday, Aryan')}
-          </h1>
-          <p ref={monoRef} className="mt-4 font-mono text-xs font-medium text-white/55 sm:text-sm">
-            {SITE_CONTENT.recipientName} · constant.
+      <div className="relative mx-auto w-full max-w-6xl">
+        {/* Kicker: thin, editorial, gold. */}
+        <div ref={kickerRef} className="mb-6 flex items-center gap-4 opacity-0">
+          <span className="h-px w-10 bg-[#F3D299]" aria-hidden="true" />
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.32em] text-[#F3D299]">
+            {SITE_CONTENT.birthdayDate} · turning twenty
           </p>
         </div>
 
+        {/* Headline: editorial word-rise on an invisible grid. */}
+        <h1
+          id="hero-title"
+          ref={titleRef}
+          className="font-display max-w-5xl text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.95] tracking-[-0.02em]"
+          aria-label={HEADLINE}
+        >
+          {splitWords(HEADLINE)}
+        </h1>
 
-        <div ref={revealRef} className="sr-only" aria-hidden="true" />
+        {/* Gold rule that draws across on entry. */}
+        <div
+          ref={ruleRef}
+          aria-hidden="true"
+          className="mt-8 h-px w-full max-w-3xl origin-left bg-gradient-to-r from-[#FFB24D] via-[#F3D299]/50 to-transparent"
+          style={{ transform: 'scaleX(0)' }}
+        />
+
+        {/* Meta line: quiet, understated, bottom-left. */}
+        <div
+          ref={metaRef}
+          className="mt-5 flex flex-col gap-1 text-sm text-white/70 opacity-0 sm:flex-row sm:items-baseline sm:gap-6"
+        >
+          <p className="font-sans">
+            For <span className="text-white">{SITE_CONTENT.recipientName}</span> — a night made just for you.
+          </p>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#F3D299]">Twenty · undefined</p>
+        </div>
+
+        {/* Mobile-only scroll nudge, kept minimal. */}
+        <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.3em] text-white/35 sm:hidden">
+          Scroll to begin
+        </p>
       </div>
+
+      <span className="sr-only" aria-live="polite">{ready ? '' : ''}</span>
     </section>
   );
 }
