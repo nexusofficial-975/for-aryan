@@ -80,9 +80,9 @@ export function HeroSection() {
         }}
       />
 
-      <div className="relative mx-auto w-full max-w-6xl">
+      <div className="relative mx-auto w-full max-w-7xl">
         {/* Kicker: thin, editorial, gold. */}
-        <div ref={kickerRef} className="mb-6 flex items-center gap-4 opacity-0">
+        <div ref={kickerRef} className="mb-4 flex items-center gap-4 opacity-0">
           <span className="h-px w-10 bg-[#F3D299]" aria-hidden="true" />
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.32em] text-[#F3D299]">
             {SITE_CONTENT.birthdayDate} · turning twenty
@@ -93,7 +93,7 @@ export function HeroSection() {
         <h1
           id="hero-title"
           ref={titleRef}
-          className="font-display max-w-5xl text-[clamp(2.75rem,8vw,6rem)] font-semibold leading-[0.95] tracking-[-0.02em]"
+          className="font-display max-w-7xl text-[clamp(3.5rem,11vw,8.5rem)] font-semibold leading-[0.95] tracking-[-0.02em]"
           aria-label={HEADLINE}
         >
           {splitWords(HEADLINE)}
@@ -103,14 +103,14 @@ export function HeroSection() {
         <div
           ref={ruleRef}
           aria-hidden="true"
-          className="mt-8 h-px w-full max-w-3xl origin-left bg-gradient-to-r from-[#FFB24D] via-[#F3D299]/50 to-transparent"
+          className="mt-5 h-px w-full max-w-3xl origin-left bg-gradient-to-r from-[#FFB24D] via-[#F3D299]/50 to-transparent"
           style={{ transform: 'scaleX(0)' }}
         />
 
         {/* Meta line: quiet, understated, bottom-left. */}
         <div
           ref={metaRef}
-          className="mt-5 flex flex-col gap-1 text-sm text-white/70 opacity-0 sm:flex-row sm:items-baseline sm:gap-6"
+          className="mt-3 flex flex-col gap-1 text-sm text-white/70 opacity-0 sm:flex-row sm:items-baseline sm:gap-6"
         >
           <p className="font-sans">
             For <span className="text-white">{SITE_CONTENT.recipientName}</span> — a night made just for you.
