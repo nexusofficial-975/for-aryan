@@ -1,15 +1,15 @@
 import { useRef } from 'react';
 import { SITE_CONTENT } from '../../data/content';
 
-const HEADLINE = 'Happy 20th Birthday, Aryan';
+const HEADLINE_LINES = ['Happy 20th', 'Birthday, Aryan'];
 
 /** Per-word spans for the editorial rise. */
-const splitWords = (text: string) =>
-  text.split(' ').map((word, i) => (
+const splitWords = (words: string[], lineIndex: number) =>
+  words.map((word, i) => (
     <span
-      key={i}
+      key={`${lineIndex}-${i}`}
       className="hero-word inline-block"
-      style={{ animationDelay: `${120 + i * 90}ms` }}
+      style={{ animationDelay: `${120 + (lineIndex * 2 + i) * 90}ms` }}
     >
       {word}&nbsp;
     </span>
@@ -49,9 +49,10 @@ export function HeroSection() {
         <h1
           id="hero-title"
           className="font-display max-w-7xl text-[clamp(3.5rem,11vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
-          aria-label={HEADLINE}
+          aria-label="Happy 20th Birthday, Aryan"
         >
-          {splitWords(HEADLINE)}
+          <span className="block">{splitWords([HEADLINE_LINES[0]], 0)}</span>
+          <span className="mt-2 block sm:mt-3">{splitWords(HEADLINE_LINES[1].split(' '), 1)}</span>
         </h1>
 
         {/* Gold rule that draws across on entry. */}
