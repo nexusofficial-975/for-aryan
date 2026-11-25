@@ -26,24 +26,24 @@ export function HeroSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
       if (kickerRef.current) {
-        tl.fromTo(kickerRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6 }, 0);
+        tl.fromTo(kickerRef.current, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8 }, 0);
       }
       if (titleRef.current) {
         tl.fromTo(
           titleRef.current.querySelectorAll('.hero-word'),
           { opacity: 0, yPercent: 115 },
-          { opacity: 1, yPercent: 0, duration: 0.9, stagger: 0.075 },
+          { opacity: 1, yPercent: 0, duration: 1.05, stagger: 0.09 },
           0.1
         );
       }
       if (ruleRef.current) {
-        tl.fromTo(ruleRef.current, { scaleX: 0 }, { scaleX: 1, duration: 0.9 }, 0.35);
+        tl.fromTo(ruleRef.current, { scaleX: 0 }, { scaleX: 1, duration: 1.1 }, 0.35);
       }
       if (metaRef.current) {
-        tl.fromTo(metaRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.6 }, 0.65);
+        tl.fromTo(metaRef.current, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.8 }, 0.75);
       }
 
       gsap.to(glowRef.current, {
@@ -93,7 +93,7 @@ export function HeroSection() {
         <h1
           id="hero-title"
           ref={titleRef}
-          className="font-display max-w-7xl text-[clamp(3.5rem,11vw,8.5rem)] font-semibold leading-[0.95] tracking-[-0.02em]"
+          className="font-display max-w-7xl text-[clamp(3.5rem,11vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
           aria-label={HEADLINE}
         >
           {splitWords(HEADLINE)}

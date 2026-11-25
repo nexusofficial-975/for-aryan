@@ -74,7 +74,7 @@ export function PictureRailGallery({
             key={item.id}
             type="button"
             onClick={() => (openIndex === i ? closeImage() : setOpenIndex(i))}
-            className={`aspect-square rounded-xl overflow-hidden border border-white/10 transition-all duration-300 ${openIndex === i ? "border-[#F3D299] shadow-[0_0_25px_rgba(243,210,153,0.4)]" : "bg-[#132442] hover:border-[#F3D299]/50 hover-lift"}`}
+            className={`aspect-square rounded-xl overflow-hidden border border-white/10 transition-[transform,opacity,border-color,background-color] duration-300 ${openIndex === i ? "border-[#F3D299] shadow-[0_0_25px_rgba(243,210,153,0.4)]" : "bg-[#132442] hover:border-[#F3D299]/50 hover-lift"}`}
           >
             <div className="relative w-full h-full overflow-hidden">
               <img

@@ -256,7 +256,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
               type="button"
               onClick={() => handleHoleTap(idx)}
               aria-label={hole.active ? `Funny face in burrow ${idx + 1}` : `Empty burrow ${idx + 1}`}
-              className={`relative flex h-28 sm:h-32 flex-col items-center justify-end overflow-hidden rounded-2xl border transition-all duration-300 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3D299] ${
+              className={`relative flex h-28 sm:h-32 flex-col items-center justify-end overflow-hidden rounded-2xl border transition-[transform,opacity,border-color,background-color] duration-300 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3D299] ${
                 hole.missFlash
                   ? 'border-[#F3D299]/60 bg-[#0E1B33]'
                   : 'border-white/15 bg-[#132442] hover:border-white/30 hover-lift'
@@ -269,7 +269,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
               ) : null}
 
               <div
-                className={`relative z-10 transition-all duration-300 ${
+                className={`relative z-10 transition-[transform,opacity,border-color,background-color] duration-300 ${
                   hole.active
                     ? hole.hit
                       ? 'translate-y-2 scale-90'

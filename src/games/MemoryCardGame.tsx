@@ -224,7 +224,7 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
             type="button"
             disabled={lockBoard || card.matched}
             onClick={() => flipCard(card.id)}
-            className={`aspect-square rounded-xl overflow-hidden transition-all duration-500 ${
+            className={`aspect-square rounded-xl overflow-hidden transition-[transform,opacity,border-color,background-color] duration-500 ${
               card.matched
                 ? 'bg-[#F3D299]/20 border-[#F3D299] shadow-[0_0_15px_rgba(243,210,153,0.3)]'
                 : card.flipped

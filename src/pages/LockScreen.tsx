@@ -107,7 +107,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
           <button
             type="submit"
             disabled={unlocking}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F3D299] px-5 py-4 text-base font-semibold text-[#172B4D] transition-all hover:bg-[#FBE3B3] active:scale-[0.98] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#F3D299] px-5 py-4 text-base font-semibold text-[#172B4D] transition-[transform,opacity,background-color] hover:bg-[#FBE3B3] active:scale-[0.98] disabled:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             <span>{unlocking ? 'Opening Celebration…' : 'Unlock'}</span>
             <ArrowRight className="h-5 w-5" />

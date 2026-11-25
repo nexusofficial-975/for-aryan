@@ -166,7 +166,7 @@ export function ArcadePage({
               soundEngine.playSfx('click');
               onContinueToMemories();
             }}
-            className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-all whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-[transform,opacity,background-color,border-color] whitespace-nowrap shrink-0 ${
               unlocked
                 ? 'bg-[#F3D299] text-[#172B4D] hover:bg-[#FBE3B3] active:scale-[0.98]'
                 : 'cursor-not-allowed border border-white/15 bg-white/5 text-white/40'

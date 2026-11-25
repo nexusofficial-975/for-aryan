@@ -274,7 +274,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
                 type="button"
                 disabled={isAnswered}
                 onClick={() => selectAnswer(idx)}
-                className={`w-full text-left px-5 py-4 rounded-xl border transition-all duration-300 ${
+                className={`w-full text-left px-5 py-4 rounded-xl border transition-[transform,opacity,border-color,background-color] duration-300 ${
                   isAnswered
                     ? isCorrect
                       ? 'border-[#F3D299] bg-[#F3D299]/20 text-white'
