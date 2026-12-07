@@ -237,6 +237,10 @@
   animation: heroFadeUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) both;
   will-change: transform, opacity;
 }
+.hero-side-photo {
+  animation: heroFadeUp 0.9s cubic-bezier(0.23, 1, 0.32, 1) 0.65s both;
+  will-change: transform, opacity;
+}
 .hero-rule {
   animation: heroRuleDraw 1.1s cubic-bezier(0.23, 1, 0.32, 1) 0.35s both;
   will-change: transform;
@@ -470,6 +474,7 @@
   .hero-word,
   .hero-kicker,
   .hero-meta,
+  .hero-side-photo,
   .hero-rule,
   .hero-glow,
   .btn-primary,

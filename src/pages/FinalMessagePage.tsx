@@ -16,9 +16,9 @@ export function FinalMessagePage({
   return (
     <main
       data-stage="message"
-      className="animate-stage-enter mx-auto flex min-h-[calc(100vh-4rem)] max-w-3xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-12"
+      className="animate-stage-enter mx-auto flex min-h-[calc(100vh-4rem)] max-w-5xl flex-col justify-center px-4 py-8 sm:px-6 sm:py-12"
     >
-      <article className="mx-auto w-full max-w-[66ch] surface-modal p-6 sm:p-10 sm:py-12 animate-soft-fade-in">
+      <article className="mx-auto w-full surface-modal p-6 sm:p-10 sm:py-12 animate-soft-fade-in">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#172B4D]/12 pb-3">
           <span className="text-xs font-semibold tracking-[0.2em] text-[#F3D299] uppercase">
             {finalMessagePage.eyebrow}
@@ -30,26 +30,60 @@ export function FinalMessagePage({
           ) : null}
         </div>
 
-        <h1 className="mt-6 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-          {finalMessagePage.heading}
-        </h1>
+        <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)] lg:gap-10">
+          {/* Letter text keeps a comfortable reading measure. */}
+          <div className="max-w-[62ch]">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              {finalMessagePage.heading}
+            </h1>
 
-        <div className="mt-6 space-y-5 text-base leading-[1.8] text-white/95 sm:text-lg">
-          {finalMessagePage.paragraphs.map((paragraph, idx) => (
-            <p key={idx} className="animate-soft-fade-in" style={{ animationDelay: `${idx * 150}ms` }}>
-              {paragraph}
-            </p>
-          ))}
+            <div className="mt-6 space-y-5 text-base leading-[1.8] text-white/95 sm:text-lg">
+              {finalMessagePage.paragraphs.map((paragraph, idx) => (
+                <p key={idx} className="animate-soft-fade-in" style={{ animationDelay: `${idx * 150}ms` }}>
+                  {paragraph}
+                </p>
+              ))}
+            </div>
+
+            <footer className="mt-8 border-t border-[#172B4D]/12 pt-6">
+              <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
+                {finalMessagePage.closingLine}
+              </p>
+              <p className="mt-2 text-sm font-medium text-[#F3D299]">
+                {finalMessagePage.signatureLine}
+              </p>
+            </footer>
+          </div>
+
+          {/* Two quiet frames alongside the letter. */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <figure>
+              <img
+                src="/assets/images/final/letter-01.webp"
+                alt="Aryan posing at a decorated celebration"
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/5] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center"
+              />
+              <figcaption className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
+                One evening
+              </figcaption>
+            </figure>
+
+            <figure>
+              <img
+                src="/assets/images/final/letter-02.webp"
+                alt="Aryan in front of a floral celebration backdrop"
+                loading="lazy"
+                decoding="async"
+                className="aspect-[4/5] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center"
+              />
+              <figcaption className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
+                Another frame
+              </figcaption>
+            </figure>
+          </div>
         </div>
-
-        <footer className="mt-8 border-t border-[#172B4D]/12 pt-6">
-          <p className="font-display text-2xl font-semibold text-white sm:text-3xl">
-            {finalMessagePage.closingLine}
-          </p>
-          <p className="mt-2 text-sm font-medium text-[#F3D299]">
-            {finalMessagePage.signatureLine}
-          </p>
-        </footer>
       </article>
 
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
