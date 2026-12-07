@@ -30,9 +30,23 @@ export function FinalMessagePage({
           ) : null}
         </div>
 
-        <div className="mt-6 grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)] lg:gap-10">
-          {/* Letter text keeps a comfortable reading measure. */}
-          <div className="max-w-[62ch]">
+        <div className="mt-6 flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,280px)] lg:items-start lg:gap-10">
+          {/* First frame: top-left on phones, top of the side column on desktop. */}
+          <figure className="order-1 w-[58%] max-w-[200px] self-start lg:order-2 lg:col-start-2 lg:row-start-1 lg:w-auto lg:max-w-none lg:self-auto">
+            <img
+              src="/assets/images/final/letter-01.webp"
+              alt="Aryan posing at a decorated celebration"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center lg:aspect-[4/5]"
+            />
+            <figcaption className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
+              One evening
+            </figcaption>
+          </figure>
+
+          {/* Letter text flows between the two photos on phones. */}
+          <div className="order-2 max-w-[62ch] lg:order-1 lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               {finalMessagePage.heading}
             </h1>
@@ -55,34 +69,19 @@ export function FinalMessagePage({
             </footer>
           </div>
 
-          {/* Two quiet frames alongside the letter. */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-1">
-            <figure>
-              <img
-                src="/assets/images/final/letter-01.webp"
-                alt="Aryan posing at a decorated celebration"
-                loading="lazy"
-                decoding="async"
-                className="aspect-[4/5] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center"
-              />
-              <figcaption className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
-                One evening
-              </figcaption>
-            </figure>
-
-            <figure>
-              <img
-                src="/assets/images/final/letter-02.webp"
-                alt="Aryan in front of a floral celebration backdrop"
-                loading="lazy"
-                decoding="async"
-                className="aspect-[4/5] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center"
-              />
-              <figcaption className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
-                Another frame
-              </figcaption>
-            </figure>
-          </div>
+          {/* Second frame: bottom-right on phones, below the first on desktop. */}
+          <figure className="order-3 w-[58%] max-w-[200px] self-end lg:order-3 lg:col-start-2 lg:row-start-2 lg:w-auto lg:max-w-none lg:self-auto">
+            <img
+              src="/assets/images/final/letter-02.webp"
+              alt="Aryan in front of a floral celebration backdrop"
+              loading="lazy"
+              decoding="async"
+              className="aspect-[4/3] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center lg:aspect-[4/5]"
+            />
+            <figcaption className="mt-2 text-center font-mono text-[10px] uppercase tracking-[0.24em] text-white/45">
+              Another frame
+            </figcaption>
+          </figure>
         </div>
       </article>
 
