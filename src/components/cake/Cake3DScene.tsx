@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 
 interface Cake3DSceneProps {
@@ -377,6 +378,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     // Real cake model (Fruit Cake Draft by Rixael, CC BY) loaded locally and normalized.
     let cakeTopY = 3.5;
     const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
     loader.load(
       new URL('./fruit_cake_draft.glb', import.meta.url).href,
       (gltf) => {
