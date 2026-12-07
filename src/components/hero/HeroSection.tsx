@@ -36,7 +36,7 @@ export function HeroSection() {
         }}
       />
 
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-8">
+      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-8">
         <div>
           {/* Kicker: thin, editorial, gold. */}
           <div className="hero-kicker mb-4 flex items-center gap-4">
@@ -49,7 +49,7 @@ export function HeroSection() {
           {/* Headline: editorial word-rise on an invisible grid. */}
           <h1
             id="hero-title"
-            className="font-display text-[clamp(3.5rem,11vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
+            className="font-display text-[clamp(4.5rem,13vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
             aria-label="Happy 20th Birthday, Aryan"
           >
             <span className="block">{splitWords([HEADLINE_LINES[0]], 0)}</span>
@@ -70,14 +70,10 @@ export function HeroSection() {
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#F3D299]">Twenty · undefined</p>
           </div>
 
-          {/* Mobile-only scroll nudge, kept minimal. */}
-          <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.3em] text-white/35 sm:hidden">
-            Scroll to begin
-          </p>
         </div>
 
         {/* Side portrait — the one warm image beside the hero. */}
-        <figure className="hero-side-photo relative w-full max-w-[320px] justify-self-center lg:max-w-[220px] lg:justify-self-end">
+        <figure className="hero-side-photo relative w-full max-w-none justify-self-center lg:max-w-[220px] lg:justify-self-end">
           <img
             src="/assets/images/hero/hero-side.webp"
             alt="Aryan at a celebration in December 2026"
