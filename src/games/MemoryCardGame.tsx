@@ -217,7 +217,7 @@ export function MemoryCardGame({ onComplete, onExit }: MemoryCardGameProps) {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 p-2">
+      <div className="mt-4 grid grid-cols-4 gap-1.5 p-1 sm:gap-2 sm:p-2">
         {cards.map((card) => (
           <button
             key={card.id}
