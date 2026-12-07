@@ -87,7 +87,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                 type="button"
                 onClick={() => setShowPasscode((prev) => !prev)}
                 aria-label={showPasscode ? 'Hide secret phrase' : 'Show secret phrase'}
-                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-2 text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-[#F3D299]"
+                className="absolute top-1/2 right-3 min-h-11 min-w-11 -translate-y-1/2 rounded-lg p-2 text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-[#F3D299]"
               >
                 {showPasscode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>

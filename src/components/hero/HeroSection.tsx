@@ -22,7 +22,7 @@ export function HeroSection() {
   return (
     <section
       ref={heroRef}
-      className="relative flex min-h-dvh w-full items-center overflow-hidden bg-transparent px-5 py-16 text-white sm:px-8"
+      className="relative flex min-h-dvh w-full items-center overflow-hidden bg-transparent px-5 py-12 text-white sm:px-8 sm:py-16"
       aria-labelledby="hero-title"
     >
       {/* Divine gold glow — the single warm light in the dark. */}
@@ -36,7 +36,7 @@ export function HeroSection() {
         }}
       />
 
-      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-8">
+      <div className="relative mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-5 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-8">
         <div>
           {/* Kicker: thin, editorial, gold. */}
           <div className="hero-kicker mb-4 flex items-center gap-4">
@@ -49,7 +49,7 @@ export function HeroSection() {
           {/* Headline: editorial word-rise on an invisible grid. */}
           <h1
             id="hero-title"
-            className="font-display text-[clamp(5.25rem,15vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
+            className="font-display text-[clamp(4.75rem,16vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
             aria-label="Happy 20th Birthday, Aryan"
           >
             <span className="block">{splitWords([HEADLINE_LINES[0]], 0)}</span>

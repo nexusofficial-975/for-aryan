@@ -140,7 +140,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
     const flameOuterGeo = new THREE.ConeGeometry(0.05, 0.15, 12);
     const flameInnerGeo = new THREE.ConeGeometry(0.026, 0.09, 10);
     const smokeGeo = new THREE.SphereGeometry(0.045, 8, 8);
-    const hitboxGeo = new THREE.CylinderGeometry(0.16, 0.16, 0.72, 8);
+    const hitboxGeo = new THREE.CylinderGeometry(0.26, 0.26, 0.72, 10);
 
     const wickMat = new THREE.MeshBasicMaterial({ color: 0x222222 });
     const flameOuterMat = new THREE.MeshBasicMaterial({ color: 0xff9f3f });
@@ -233,7 +233,7 @@ export function Cake3DScene({ candlesLit, onBlowCandles }: Cake3DSceneProps) {
 
     const onPointerUp = (e: PointerEvent) => {
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 8 || !candlesLitRef.current) return;
+      if (dist > 12 || !candlesLitRef.current) return;
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
