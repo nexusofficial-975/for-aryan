@@ -49,7 +49,7 @@ export function HeroSection() {
           {/* Headline: editorial word-rise on an invisible grid. */}
           <h1
             id="hero-title"
-            className="font-display text-[clamp(6rem,17vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
+            className="font-display text-[clamp(5.25rem,15vw,8.5rem)] font-semibold leading-[1.06] tracking-[-0.02em]"
             aria-label="Happy 20th Birthday, Aryan"
           >
             <span className="block">{splitWords([HEADLINE_LINES[0]], 0)}</span>
@@ -79,7 +79,7 @@ export function HeroSection() {
             alt="Aryan at a celebration in December 2026"
             loading="eager"
             decoding="async"
-            className="aspect-square w-full rounded-2xl border border-[#F3D299]/35 object-cover object-center shadow-[0_18px_60px_rgba(0,0,0,0.35)] lg:aspect-[3/4]"
+            className="aspect-[4/3] w-full rounded-2xl border border-[#F3D299]/35 object-cover object-center shadow-[0_18px_60px_rgba(0,0,0,0.35)] lg:aspect-[3/4]"
           />
           <figcaption className="mt-3 text-center font-mono text-[10px] uppercase tracking-[0.28em] text-white/45">
             Aryan · December 2026
