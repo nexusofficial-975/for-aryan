@@ -76,27 +76,27 @@ export function FinalMessagePage({
 
         {useWovenLayout ? (
           /* Text starts beside the upper photo and finishes beside the lower one. */
-          <div className="mt-6 grid grid-cols-[minmax(0,44%)_minmax(0,1fr)] gap-x-3 gap-y-5">
-            <div className="col-start-1 row-start-1 self-start">{firstPhoto}</div>
+          <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6">
+            <div className="col-start-1 row-start-1">{firstPhoto}</div>
 
-            <div className="col-start-2 row-start-1 self-start">
-              <h1 className="font-display text-2xl font-semibold leading-[1.15] tracking-tight text-white">
+            <div className="col-start-2 row-start-1 self-center">
+              <h1 className="font-display text-2xl font-semibold leading-snug tracking-tight text-white">
                 {finalMessagePage.heading}
               </h1>
             </div>
 
             <div className="col-span-2 row-start-2">{paragraphs}</div>
 
-            <footer className="col-start-1 row-start-3 self-end border-t border-[#172B4D]/12 pt-4">
-              <p className="font-display text-lg font-semibold leading-tight text-white">
+            <footer className="col-start-1 row-start-3 self-center border-t border-[#172B4D]/12 pt-4">
+              <p className="font-display text-2xl font-semibold leading-snug text-white">
                 {finalMessagePage.closingLine}
               </p>
-              <p className="mt-1 text-xs font-medium leading-snug text-[#F3D299]">
+              <p className="mt-2 text-sm font-medium leading-snug text-[#F3D299]">
                 {finalMessagePage.signatureLine}
               </p>
             </footer>
 
-            <div className="col-start-2 row-start-3 self-end">{secondPhoto}</div>
+            <div className="col-start-2 row-start-3">{secondPhoto}</div>
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-[minmax(0,1fr)_minmax(0,280px)] items-start gap-10">
