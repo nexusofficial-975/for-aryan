@@ -34,7 +34,7 @@ export function FinalMessagePage({
         alt="Aryan posing at a decorated celebration"
         loading="lazy"
         decoding="async"
-        className="aspect-[5/4] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center lg:aspect-[4/5]"
+        className="aspect-[4/5] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center"
       />
       <figcaption className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.24em] text-white/45">
         One evening
@@ -49,7 +49,7 @@ export function FinalMessagePage({
         alt="Aryan in front of a floral celebration backdrop"
         loading="lazy"
         decoding="async"
-        className="aspect-[5/4] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center lg:aspect-[4/5]"
+        className="aspect-[4/5] w-full rounded-xl border border-[#F3D299]/25 object-cover object-center"
       />
       <figcaption className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.24em] text-white/45">
         Another frame
@@ -79,19 +79,19 @@ export function FinalMessagePage({
           <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-6">
             <div className="col-start-1 row-start-1">{firstPhoto}</div>
 
-            <div className="col-start-2 row-start-1 self-center">
-              <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white">
+            <div className="col-start-2 row-start-1 flex flex-col justify-center self-stretch">
+              <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white">
                 {finalMessagePage.heading}
               </h1>
             </div>
 
             <div className="col-span-2 row-start-2">{paragraphs}</div>
 
-            <footer className="col-start-1 row-start-3 self-center border-t border-[#172B4D]/12 pt-4">
-              <p className="font-display text-3xl font-semibold leading-tight text-white">
+            <footer className="col-start-1 row-start-3 flex flex-col justify-center self-stretch border-t border-[#172B4D]/12 pt-4">
+              <p className="font-display text-4xl font-semibold leading-[1.05] text-white">
                 {finalMessagePage.closingLine}
               </p>
-              <p className="mt-2 text-base font-medium leading-snug text-[#F3D299]">
+              <p className="mt-2 text-sm font-medium leading-snug text-[#F3D299]">
                 {finalMessagePage.signatureLine}
               </p>
             </footer>
