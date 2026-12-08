@@ -22,10 +22,12 @@ type BgmScene = 'main' | 'memories';
 const MAIN_BGM_START_SECONDS = 110; // 1:50
 const MAIN_BGM_VOLUME = 0.42;
 const MEMORIES_BGM_VOLUME = 0.55;
+const BGM_CROSSFADE_MS = 1400;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private bgmAudio: HTMLAudioElement | null = null;
+  private memoriesAudio: HTMLAudioElement | null = null;
   private punchAudio: HTMLAudioElement | null = null;
   private mainBgmSrc: string | null = null;
   private memoriesBgmSrc: string | null = null;
@@ -34,6 +36,8 @@ class SoundEngine {
   private bgmPausedByGame = false;
   private bgmAvailable = true;
   private bgmPlaying = false;
+  private fadeRaf = 0;
+  private fadeGeneration = 0;
   private bgmMuted = false;
   private sfxMuted = false;
   private lastSfxTime: Record<string, number> = {};
@@ -70,36 +74,101 @@ class SoundEngine {
     };
   }
 
-  initBgm(src: string) {
-    if (typeof window === 'undefined' || this.bgmAudio) return;
-    this.mainBgmSrc = src;
+  private get activeBgm(): HTMLAudioElement | null {
+    return this.bgmScene === 'memories' ? (this.memoriesAudio ?? this.bgmAudio) : this.bgmAudio;
+  }
+
+  private get targetBgmVolume(): number {
+    return this.bgmScene === 'memories' ? MEMORIES_BGM_VOLUME : MAIN_BGM_VOLUME;
+  }
+
+  private createBgmElement(src: string, volume: number): HTMLAudioElement {
     const audio = new Audio();
     audio.src = src;
     audio.loop = true;
-    audio.preload = 'none';
-    audio.volume = MAIN_BGM_VOLUME;
+    audio.preload = 'auto';
+    audio.volume = volume;
     audio.muted = this.bgmMuted;
-    this.bgmAudio = audio;
-
-    audio.addEventListener('loadedmetadata', () => this.applyBgmStartIfNeeded());
-    audio.addEventListener('timeupdate', () => this.loopMainFromStart());
 
     audio.addEventListener('error', () => {
-      // Missing audio file must never break the experience
+      // A missing track must never break the experience or mute the other one.
+      if (this.activeBgm !== audio) return;
       this.bgmAvailable = false;
       this.bgmPlaying = false;
       this.notify();
     });
 
     audio.addEventListener('play', () => {
+      if (this.activeBgm !== audio) return;
       this.bgmPlaying = true;
       this.notify();
     });
 
     audio.addEventListener('pause', () => {
+      if (this.activeBgm !== audio) return;
       this.bgmPlaying = false;
       this.notify();
     });
+
+    return audio;
+  }
+
+  private cancelBgmFade() {
+    if (this.fadeRaf) window.cancelAnimationFrame(this.fadeRaf);
+    this.fadeRaf = 0;
+    this.fadeGeneration += 1;
+  }
+
+  /**
+   * Smoothly hands over from one track to the other. The outgoing track keeps
+   * playing until it reaches silence, so the listener never hears a hard cut.
+   */
+  private crossfadeBgm(from: HTMLAudioElement, to: HTMLAudioElement, shouldPlay: boolean) {
+    this.cancelBgmFade();
+    const generation = this.fadeGeneration;
+    const fromWasPlaying = !from.paused;
+    const fromVolume = from.volume;
+
+    if (!fromWasPlaying) {
+      from.volume = 0;
+      to.volume = this.targetBgmVolume;
+      if (shouldPlay) void to.play().catch(() => {});
+      return;
+    }
+
+    // A fresh track starts from silence so it fades in instead of jumping in.
+    const toStartVolume = to.paused ? 0 : to.volume;
+    const toTargetVolume = this.targetBgmVolume;
+    to.volume = toStartVolume;
+    if (shouldPlay) void to.play().catch(() => {});
+
+    const startedAt = performance.now();
+    const tick = (now: number) => {
+      if (generation !== this.fadeGeneration) return;
+      const t = Math.min(1, (now - startedAt) / BGM_CROSSFADE_MS);
+      const eased = t * t * (3 - 2 * t);
+      from.volume = Math.max(0, fromVolume * (1 - eased));
+      to.volume = toStartVolume + (toTargetVolume - toStartVolume) * eased;
+
+      if (t < 1) {
+        this.fadeRaf = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      from.pause();
+      from.volume = 0; // ready to fade back in on the next switch
+      this.fadeRaf = 0;
+    };
+    this.fadeRaf = window.requestAnimationFrame(tick);
+  }
+
+  initBgm(src: string) {
+    if (typeof window === 'undefined' || this.bgmAudio) return;
+    this.mainBgmSrc = src;
+    const audio = this.createBgmElement(src, MAIN_BGM_VOLUME);
+    audio.addEventListener('loadedmetadata', () => this.applyBgmStartIfNeeded());
+    audio.addEventListener('timeupdate', () => this.loopMainFromStart());
+    this.bgmAudio = audio;
   }
 
   private applyBgmStartIfNeeded() {
@@ -127,44 +196,50 @@ class SoundEngine {
   }
 
   setMemoriesBgm(src: string) {
+    if (this.memoriesAudio) return;
     this.memoriesBgmSrc = src;
+    this.memoriesAudio = this.createBgmElement(src, MEMORIES_BGM_VOLUME);
   }
 
-  /** Switches the soundtrack when the experience reaches the Memories chapter. */
+  /** Crossfades the soundtrack when the experience reaches the Memories chapter. */
   setBgmScene(scene: BgmScene) {
     if (this.bgmScene === scene) return;
+
+    const wasPlaying = Boolean(this.activeBgm && !this.activeBgm.paused);
+    const outgoing = this.activeBgm;
     this.bgmScene = scene;
 
-    const nextSrc = scene === 'memories' ? this.memoriesBgmSrc : this.mainBgmSrc;
-    if (!this.bgmAudio || !nextSrc) return;
+    const incoming = this.activeBgm;
+    if (!incoming || !outgoing || outgoing === incoming) return;
 
-    const wasPlaying = !this.bgmAudio.paused;
-    this.bgmAudio.pause();
-    this.bgmAudio.src = nextSrc;
-    this.bgmAudio.volume = scene === 'memories' ? MEMORIES_BGM_VOLUME : MAIN_BGM_VOLUME;
-    this.bgmAudio.load();
-    if (!this.bgmSuspended) this.applyBgmStartIfNeeded();
-    if (wasPlaying && !this.bgmSuspended) {
-      void this.bgmAudio.play().catch(() => {
-        // Autoplay may be blocked or the file may be unavailable; stay quiet.
-      });
+    if (scene === 'main' && !this.bgmSuspended) this.applyBgmStartIfNeeded();
+
+    const shouldPlay = wasPlaying && !this.bgmSuspended;
+    this.crossfadeBgm(outgoing, incoming, shouldPlay);
+    if (!shouldPlay && incoming.volume !== this.targetBgmVolume) {
+      incoming.volume = this.targetBgmVolume;
     }
   }
 
   /** Stops the soundtrack while an arcade game is open, and resumes it on exit. */
   setBgmSuspended(suspended: boolean) {
     if (!this.bgmAudio || this.bgmSuspended === suspended) return;
+    this.cancelBgmFade();
     this.bgmSuspended = suspended;
 
+    const active = this.activeBgm;
     if (suspended) {
-      this.bgmPausedByGame = !this.bgmAudio.paused;
-      if (this.bgmPausedByGame) this.bgmAudio.pause();
+      this.bgmPausedByGame = Boolean(active && !active.paused);
+      for (const audio of [this.bgmAudio, this.memoriesAudio]) {
+        if (audio && !audio.paused) audio.pause();
+      }
+      if (active) active.volume = this.targetBgmVolume;
       return;
     }
 
-    if (this.bgmPausedByGame) {
+    if (this.bgmPausedByGame && active) {
       this.bgmPausedByGame = false;
-      void this.bgmAudio.play().catch(() => {
+      void active.play().catch(() => {
         // Autoplay may be blocked; stay quiet.
       });
     }
@@ -172,11 +247,19 @@ class SoundEngine {
 
   async toggleBgmPlay(): Promise<void> {
     if (!this.bgmAudio || !this.bgmAvailable || this.bgmSuspended) return;
+    this.cancelBgmFade();
+    const active = this.activeBgm;
+    if (!active) return;
+    active.volume = this.targetBgmVolume;
+    for (const audio of [this.bgmAudio, this.memoriesAudio]) {
+      if (audio && audio !== active && !audio.paused) audio.pause();
+    }
+
     if (this.bgmPlaying) {
-      this.bgmAudio.pause();
+      active.pause();
     } else {
       try {
-        await this.bgmAudio.play();
+        await active.play();
       } catch {
         // Browser autoplay blocked or file unavailable; fail silently
         this.bgmPlaying = false;
@@ -186,9 +269,12 @@ class SoundEngine {
   }
 
   async tryStartBgmOnUserGesture(): Promise<void> {
-    if (!this.bgmAudio || !this.bgmAvailable || this.bgmSuspended || this.bgmMuted || this.bgmPlaying) return;
+    const active = this.activeBgm;
+    if (!active || !this.bgmAvailable || this.bgmSuspended || this.bgmMuted || this.bgmPlaying) return;
+    this.cancelBgmFade();
+    active.volume = this.targetBgmVolume;
     try {
-      await this.bgmAudio.play();
+      await active.play();
     } catch {
       // Missing file or autoplay policy; remain paused quietly
     }
@@ -196,8 +282,8 @@ class SoundEngine {
 
   toggleBgmMute() {
     this.bgmMuted = !this.bgmMuted;
-    if (this.bgmAudio) {
-      this.bgmAudio.muted = this.bgmMuted;
+    for (const audio of [this.bgmAudio, this.memoriesAudio]) {
+      if (audio) audio.muted = this.bgmMuted;
     }
     try {
       sessionStorage.setItem(SESSION_KEY_BGM_MUTED, String(this.bgmMuted));

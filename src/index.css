@@ -454,9 +454,38 @@
     starShine 5s ease-in-out infinite 0.8s;
 }
 
+/* Mobile-only scroll reveal: cards rise and settle as they enter the viewport. */
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 56px, 0) scale(0.96);
+  transition:
+    opacity 700ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 900ms cubic-bezier(0.23, 1, 0.32, 1);
+  will-change: opacity, transform;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@media (min-width: 768px) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
   }
   .animate-stage-enter,
   .animate-soft-fade-in,

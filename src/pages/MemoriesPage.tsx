@@ -78,7 +78,7 @@ export function MemoriesPage({ onContinueToFinalMessage }: MemoriesPageProps) {
 
           if (isPanoramic) {
             return (
-              <ScrollFormBlock key={memory.id} direction="scale">
+              <ScrollFormBlock key={memory.id} direction="scale" revealOnMobile revealDelay={40}>
                 <article className="surface-card p-6 sm:p-10">
                   <div className="mx-auto max-w-3xl">
                     <MemoryVisualFrame memory={memory} index={index} />
@@ -101,10 +101,10 @@ export function MemoriesPage({ onContinueToFinalMessage }: MemoriesPageProps) {
 
           return (
             <article key={memory.id} className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-10">
-              <ScrollFormBlock direction={isLeft ? 'left' : 'right'} className={isLeft ? 'md:col-span-7' : 'md:col-span-7 md:order-2'}>
+              <ScrollFormBlock direction={isLeft ? 'left' : 'right'} className={isLeft ? 'md:col-span-7' : 'md:col-span-7 md:order-2'} revealOnMobile revealDelay={index % 2 === 0 ? 0 : 60}>
                 <MemoryVisualFrame memory={memory} index={index} />
               </ScrollFormBlock>
-              <ScrollFormBlock direction={isLeft ? 'right' : 'left'} className={isLeft ? 'md:col-span-5' : 'md:col-span-5 md:order-1'}>
+              <ScrollFormBlock direction={isLeft ? 'right' : 'left'} className={isLeft ? 'md:col-span-5' : 'md:col-span-5 md:order-1'} revealOnMobile revealDelay={index % 2 === 0 ? 130 : 190}>
                 <div
                   className="surface-card bg-white p-6 sm:p-8 text-[#172B4D]"
                   style={{ backgroundColor: '#FFFFFF', textShadow: 'none' }}
@@ -124,7 +124,7 @@ export function MemoriesPage({ onContinueToFinalMessage }: MemoriesPageProps) {
 
       {/* Final Transition CTA */}
       <section className="mx-auto mt-8 max-w-3xl px-4 text-center sm:px-6 animate-soft-fade-in">
-        <ScrollFormBlock direction="up">
+        <ScrollFormBlock direction="up" revealOnMobile revealDelay={80}>
           <div className="surface-card p-6 sm:p-8">
             <p className="text-xs font-medium tracking-[0.2em] text-[#F3D299] uppercase mb-2">
               Final Chapter
