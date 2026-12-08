@@ -68,7 +68,9 @@ export function HeroSection() {
             <p className="font-sans">
               For <span className="text-white">{SITE_CONTENT.recipientName}</span> — a night made just for you.
             </p>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#F3D299]">Twenty · undefined</p>
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#F3D299]">
+              Twenty · {SITE_CONTENT.birthdayDate.split(', ').pop()}
+            </p>
           </div>
 
         </div>
