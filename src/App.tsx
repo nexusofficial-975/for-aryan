@@ -47,6 +47,15 @@ export default function App() {
   const transitionTimeoutsRef = useRef<number[]>([]);
 
   useEffect(() => {
+    soundEngine.initBgm(SITE_CONTENT.audio.bgmSrc);
+    soundEngine.setMemoriesBgm(SITE_CONTENT.audio.memoriesBgmSrc);
+  }, []);
+
+  useEffect(() => {
+    soundEngine.setBgmScene(stage === 'memories' || stage === 'message' ? 'memories' : 'main');
+  }, [stage]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 

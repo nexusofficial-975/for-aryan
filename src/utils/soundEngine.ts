@@ -17,10 +17,15 @@ type SfxKind =
 const SESSION_KEY_BGM_MUTED = 'aryan20_bgm_muted';
 const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
 
+type BgmScene = 'main' | 'memories';
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private bgmAudio: HTMLAudioElement | null = null;
   private punchAudio: HTMLAudioElement | null = null;
+  private mainBgmSrc: string | null = null;
+  private memoriesBgmSrc: string | null = null;
+  private bgmScene: BgmScene = 'main';
   private bgmAvailable = true;
   private bgmPlaying = false;
   private bgmMuted = false;
@@ -61,6 +66,7 @@ class SoundEngine {
 
   initBgm(src: string) {
     if (typeof window === 'undefined' || this.bgmAudio) return;
+    this.mainBgmSrc = src;
     const audio = new Audio();
     audio.src = src;
     audio.loop = true;
@@ -86,6 +92,29 @@ class SoundEngine {
     });
 
     this.bgmAudio = audio;
+  }
+
+  setMemoriesBgm(src: string) {
+    this.memoriesBgmSrc = src;
+  }
+
+  /** Switches the soundtrack when the experience reaches the Memories chapter. */
+  setBgmScene(scene: BgmScene) {
+    if (this.bgmScene === scene) return;
+    this.bgmScene = scene;
+
+    const nextSrc = scene === 'memories' ? this.memoriesBgmSrc : this.mainBgmSrc;
+    if (!this.bgmAudio || !nextSrc) return;
+
+    const wasPlaying = !this.bgmAudio.paused;
+    this.bgmAudio.pause();
+    this.bgmAudio.src = nextSrc;
+    this.bgmAudio.load();
+    if (wasPlaying) {
+      void this.bgmAudio.play().catch(() => {
+        // Autoplay may be blocked or the file may be unavailable; stay quiet.
+      });
+    }
   }
 
   async toggleBgmPlay(): Promise<void> {

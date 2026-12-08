@@ -54,11 +54,9 @@ export interface SiteContent {
     signatureLine: string;
   };
   audio: {
-    /**
-     * Place Jiya's chosen soundtrack at `public/assets/audio/background-music.mp3`
-     * or update this path to match the local audio filename.
-     */
+    /** Main soundtrack (RUPOSH) and the track that takes over in Memories (Ek Aisa). */
     bgmSrc: string;
+    memoriesBgmSrc: string;
     bgmLabel: string;
   };
 }
@@ -167,7 +165,10 @@ export const SITE_CONTENT: SiteContent = {
   },
 
   audio: {
-    bgmSrc: '/assets/audio/background-music.mp3',
+    /** Plays from the lock screen through the arcade. */
+    bgmSrc: '/assets/audio/ruposh.mp3',
+    /** Switches in when the Memories chapter opens. */
+    memoriesBgmSrc: '/assets/audio/ek-aisa.mp3',
     bgmLabel: 'Birthday Soundtrack',
   },
 };
