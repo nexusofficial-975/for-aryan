@@ -48,16 +48,24 @@ export default function App() {
 
   useEffect(() => {
     soundEngine.initBgm(SITE_CONTENT.audio.bgmSrc);
+    soundEngine.setArcadeBgm(SITE_CONTENT.audio.arcadeBgmSrc);
     soundEngine.setMemoriesBgm(SITE_CONTENT.audio.memoriesBgmSrc);
   }, []);
 
-  useEffect(() => {
-    soundEngine.setBgmScene(stage === 'memories' || stage === 'message' ? 'memories' : 'main');
-  }, [stage]);
-
+  // Settle game state first: leaving a game must resume music before any
+  // stage-driven crossfade decides whether the next track should play.
   useEffect(() => {
     soundEngine.setBgmSuspended(activeGame !== null);
   }, [activeGame]);
+
+  useEffect(() => {
+    const scene = stage === 'memories' || stage === 'message'
+      ? 'memories'
+      : stage === 'arcade'
+        ? 'arcade'
+        : 'main';
+    soundEngine.setBgmScene(scene);
+  }, [stage]);
 
   useEffect(() => {
     const canvas = canvasRef.current;

@@ -17,20 +17,28 @@ type SfxKind =
 const SESSION_KEY_BGM_MUTED = 'aryan20_bgm_muted';
 const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
 
-type BgmScene = 'main' | 'memories';
+type BgmScene = 'main' | 'arcade' | 'memories';
 
 const MAIN_BGM_START_SECONDS = 110; // 1:50
-const MAIN_BGM_VOLUME = 0.42;
-const MEMORIES_BGM_VOLUME = 0.55;
+const BGM_VOLUME: Record<BgmScene, number> = {
+  main: 0.42,
+  arcade: 0.52,
+  memories: 0.55,
+};
+/** Arcade music stays on during a game, but steps back so the SFX are clear. */
+const ARCADE_GAME_DUCK = 0.4;
 const BGM_CROSSFADE_MS = 1400;
+const BGM_DUCK_MS = 350;
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private bgmAudio: HTMLAudioElement | null = null;
   private memoriesAudio: HTMLAudioElement | null = null;
+  private arcadeAudio: HTMLAudioElement | null = null;
   private punchAudio: HTMLAudioElement | null = null;
   private mainBgmSrc: string | null = null;
   private memoriesBgmSrc: string | null = null;
+  private arcadeBgmSrc: string | null = null;
   private bgmScene: BgmScene = 'main';
   private bgmSuspended = false;
   private bgmPausedByGame = false;
@@ -38,6 +46,8 @@ class SoundEngine {
   private bgmPlaying = false;
   private fadeRaf = 0;
   private fadeGeneration = 0;
+  private duckRaf = 0;
+  private duckGeneration = 0;
   private bgmMuted = false;
   private sfxMuted = false;
   private lastSfxTime: Record<string, number> = {};
@@ -75,11 +85,19 @@ class SoundEngine {
   }
 
   private get activeBgm(): HTMLAudioElement | null {
-    return this.bgmScene === 'memories' ? (this.memoriesAudio ?? this.bgmAudio) : this.bgmAudio;
+    if (this.bgmScene === 'memories') return this.memoriesAudio ?? this.bgmAudio;
+    if (this.bgmScene === 'arcade') return this.arcadeAudio ?? this.bgmAudio;
+    return this.bgmAudio;
+  }
+
+  private get bgmElements(): HTMLAudioElement[] {
+    return [this.bgmAudio, this.memoriesAudio, this.arcadeAudio].filter(
+      (audio): audio is HTMLAudioElement => Boolean(audio)
+    );
   }
 
   private get targetBgmVolume(): number {
-    return this.bgmScene === 'memories' ? MEMORIES_BGM_VOLUME : MAIN_BGM_VOLUME;
+    return BGM_VOLUME[this.bgmScene];
   }
 
   private createBgmElement(src: string, volume: number): HTMLAudioElement {
@@ -113,10 +131,54 @@ class SoundEngine {
     return audio;
   }
 
-  private cancelBgmFade() {
+  private stopCrossfade() {
     if (this.fadeRaf) window.cancelAnimationFrame(this.fadeRaf);
     this.fadeRaf = 0;
     this.fadeGeneration += 1;
+  }
+
+  private stopDuckRamp() {
+    if (this.duckRaf) window.cancelAnimationFrame(this.duckRaf);
+    this.duckRaf = 0;
+    this.duckGeneration += 1;
+  }
+
+  /** Used when play/pause interrupts a transition, so only one track remains. */
+  private settleBgmTransition() {
+    this.stopCrossfade();
+    this.stopDuckRamp();
+    const active = this.activeBgm;
+    for (const audio of this.bgmElements) {
+      if (audio === active) continue;
+      if (!audio.paused) audio.pause();
+      audio.volume = 0;
+    }
+  }
+
+  /** Briefly eases a track's volume, used for the in-game arcade duck. */
+  private rampBgmVolume(audio: HTMLAudioElement, target: number, durationMs: number) {
+    this.stopDuckRamp();
+    const generation = this.duckGeneration;
+    const start = audio.volume;
+    if (Math.abs(start - target) < 0.001) {
+      audio.volume = target;
+      return;
+    }
+
+    const startedAt = performance.now();
+    const tick = (now: number) => {
+      if (generation !== this.duckGeneration) return;
+      const t = Math.min(1, (now - startedAt) / durationMs);
+      const eased = t * t * (3 - 2 * t);
+      audio.volume = start + (target - start) * eased;
+      if (t < 1) {
+        this.duckRaf = window.requestAnimationFrame(tick);
+        return;
+      }
+      audio.volume = target;
+      this.duckRaf = 0;
+    };
+    this.duckRaf = window.requestAnimationFrame(tick);
   }
 
   /**
@@ -124,7 +186,8 @@ class SoundEngine {
    * playing until it reaches silence, so the listener never hears a hard cut.
    */
   private crossfadeBgm(from: HTMLAudioElement, to: HTMLAudioElement, shouldPlay: boolean) {
-    this.cancelBgmFade();
+    this.stopCrossfade();
+    this.stopDuckRamp();
     const generation = this.fadeGeneration;
     const fromWasPlaying = !from.paused;
     const fromVolume = from.volume;
@@ -165,7 +228,7 @@ class SoundEngine {
   initBgm(src: string) {
     if (typeof window === 'undefined' || this.bgmAudio) return;
     this.mainBgmSrc = src;
-    const audio = this.createBgmElement(src, MAIN_BGM_VOLUME);
+    const audio = this.createBgmElement(src, BGM_VOLUME.main);
     audio.addEventListener('loadedmetadata', () => this.applyBgmStartIfNeeded());
     audio.addEventListener('timeupdate', () => this.loopMainFromStart());
     this.bgmAudio = audio;
@@ -173,7 +236,7 @@ class SoundEngine {
 
   private applyBgmStartIfNeeded() {
     const audio = this.bgmAudio;
-    if (!audio || this.bgmScene === 'memories') return;
+    if (!audio || this.bgmScene !== 'main') return;
     if (!Number.isFinite(audio.duration) || audio.currentTime >= MAIN_BGM_START_SECONDS) return;
     try {
       audio.currentTime = Math.min(MAIN_BGM_START_SECONDS, Math.max(0, audio.duration - 0.1));
@@ -184,7 +247,7 @@ class SoundEngine {
 
   private loopMainFromStart() {
     const audio = this.bgmAudio;
-    if (!audio || this.bgmScene === 'memories' || !audio.loop) return;
+    if (!audio || this.bgmScene !== 'main' || !audio.loop) return;
     if (!Number.isFinite(audio.duration) || audio.duration <= MAIN_BGM_START_SECONDS) return;
     if (audio.currentTime >= audio.duration - 0.35) {
       try {
@@ -198,10 +261,16 @@ class SoundEngine {
   setMemoriesBgm(src: string) {
     if (this.memoriesAudio) return;
     this.memoriesBgmSrc = src;
-    this.memoriesAudio = this.createBgmElement(src, MEMORIES_BGM_VOLUME);
+    this.memoriesAudio = this.createBgmElement(src, BGM_VOLUME.memories);
   }
 
-  /** Crossfades the soundtrack when the experience reaches the Memories chapter. */
+  setArcadeBgm(src: string) {
+    if (this.arcadeAudio) return;
+    this.arcadeBgmSrc = src;
+    this.arcadeAudio = this.createBgmElement(src, BGM_VOLUME.arcade);
+  }
+
+  /** Crossfades the soundtrack between the story and the arcade chapter. */
   setBgmScene(scene: BgmScene) {
     if (this.bgmScene === scene) return;
 
@@ -214,24 +283,33 @@ class SoundEngine {
 
     if (scene === 'main' && !this.bgmSuspended) this.applyBgmStartIfNeeded();
 
-    const shouldPlay = wasPlaying && !this.bgmSuspended;
+    const shouldPlay = wasPlaying && !(this.bgmSuspended && scene !== 'arcade');
     this.crossfadeBgm(outgoing, incoming, shouldPlay);
     if (!shouldPlay && incoming.volume !== this.targetBgmVolume) {
       incoming.volume = this.targetBgmVolume;
     }
   }
 
-  /** Stops the soundtrack while an arcade game is open, and resumes it on exit. */
+  /**
+   * Story tracks pause while a game is open. The arcade banger keeps playing
+   * and only dips in volume so game sound effects stay audible.
+   */
   setBgmSuspended(suspended: boolean) {
     if (!this.bgmAudio || this.bgmSuspended === suspended) return;
-    this.cancelBgmFade();
+    this.settleBgmTransition();
     this.bgmSuspended = suspended;
 
     const active = this.activeBgm;
+    if (this.bgmScene === 'arcade' && active) {
+      const duckedVolume = this.targetBgmVolume * ARCADE_GAME_DUCK;
+      this.rampBgmVolume(active, suspended ? duckedVolume : this.targetBgmVolume, BGM_DUCK_MS);
+      return;
+    }
+
     if (suspended) {
       this.bgmPausedByGame = Boolean(active && !active.paused);
-      for (const audio of [this.bgmAudio, this.memoriesAudio]) {
-        if (audio && !audio.paused) audio.pause();
+      for (const audio of this.bgmElements) {
+        if (!audio.paused) audio.pause();
       }
       if (active) active.volume = this.targetBgmVolume;
       return;
@@ -247,12 +325,12 @@ class SoundEngine {
 
   async toggleBgmPlay(): Promise<void> {
     if (!this.bgmAudio || !this.bgmAvailable || this.bgmSuspended) return;
-    this.cancelBgmFade();
+    this.settleBgmTransition();
     const active = this.activeBgm;
     if (!active) return;
     active.volume = this.targetBgmVolume;
-    for (const audio of [this.bgmAudio, this.memoriesAudio]) {
-      if (audio && audio !== active && !audio.paused) audio.pause();
+    for (const audio of this.bgmElements) {
+      if (audio !== active && !audio.paused) audio.pause();
     }
 
     if (this.bgmPlaying) {
@@ -271,7 +349,7 @@ class SoundEngine {
   async tryStartBgmOnUserGesture(): Promise<void> {
     const active = this.activeBgm;
     if (!active || !this.bgmAvailable || this.bgmSuspended || this.bgmMuted || this.bgmPlaying) return;
-    this.cancelBgmFade();
+    this.settleBgmTransition();
     active.volume = this.targetBgmVolume;
     try {
       await active.play();
@@ -282,8 +360,8 @@ class SoundEngine {
 
   toggleBgmMute() {
     this.bgmMuted = !this.bgmMuted;
-    for (const audio of [this.bgmAudio, this.memoriesAudio]) {
-      if (audio) audio.muted = this.bgmMuted;
+    for (const audio of this.bgmElements) {
+      audio.muted = this.bgmMuted;
     }
     try {
       sessionStorage.setItem(SESSION_KEY_BGM_MUTED, String(this.bgmMuted));

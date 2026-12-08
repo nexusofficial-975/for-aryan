@@ -54,8 +54,9 @@ export interface SiteContent {
     signatureLine: string;
   };
   audio: {
-    /** Main soundtrack (RUPOSH) and the track that takes over in Memories (Ek Aisa). */
+    /** RUPOSH for the story, AIZO for the arcade, Ek Aisa for Memories. */
     bgmSrc: string;
+    arcadeBgmSrc: string;
     memoriesBgmSrc: string;
     bgmLabel: string;
   };
@@ -165,8 +166,10 @@ export const SITE_CONTENT: SiteContent = {
   },
 
   audio: {
-    /** Plays from the lock screen through the arcade. */
+    /** Plays from the lock screen through the birthday chapter. */
     bgmSrc: '/assets/audio/ruposh.mp3',
+    /** Takes over for the whole arcade chapter, including during games. */
+    arcadeBgmSrc: '/assets/audio/aizo.mp3',
     /** Switches in when the Memories chapter opens. */
     memoriesBgmSrc: '/assets/audio/ek-aisa.mp3',
     bgmLabel: 'Birthday Soundtrack',

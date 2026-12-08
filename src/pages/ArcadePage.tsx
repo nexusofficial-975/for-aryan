@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Gamepad2, Lock, Play } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Gamepad2, Lock, Music2, Play } from 'lucide-react';
 import { ARCADE_GAMES, type GameId } from '../data/games';
 import { getCompletionCount, isArcadeUnlocked } from '../utils/stageLogic';
 import { WhackHamster } from '../games/WhackHamster';
@@ -69,6 +69,10 @@ export function ArcadePage({
           </h1>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
             Play all three mini-games at least once to unlock the Moments &amp; Memories chapter. Replay any game as often as you like.
+          </p>
+          <p className="mt-3 inline-flex max-w-xl items-center gap-2 rounded-xl border border-[#F3D299]/35 bg-[#F3D299]/10 px-3 py-2 text-sm font-medium text-[#FBE3B3]">
+            <Music2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Since we are gonna play some games, let&apos;s play a banger music.</span>
           </p>
         </div>
 
