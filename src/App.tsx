@@ -56,6 +56,10 @@ export default function App() {
   }, [stage]);
 
   useEffect(() => {
+    soundEngine.setBgmSuspended(activeGame !== null);
+  }, [activeGame]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 

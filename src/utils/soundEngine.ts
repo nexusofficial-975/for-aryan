@@ -19,6 +19,10 @@ const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
 
 type BgmScene = 'main' | 'memories';
 
+const MAIN_BGM_START_SECONDS = 110; // 1:50
+const MAIN_BGM_VOLUME = 0.42;
+const MEMORIES_BGM_VOLUME = 0.55;
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private bgmAudio: HTMLAudioElement | null = null;
@@ -26,6 +30,8 @@ class SoundEngine {
   private mainBgmSrc: string | null = null;
   private memoriesBgmSrc: string | null = null;
   private bgmScene: BgmScene = 'main';
+  private bgmSuspended = false;
+  private bgmPausedByGame = false;
   private bgmAvailable = true;
   private bgmPlaying = false;
   private bgmMuted = false;
@@ -71,8 +77,12 @@ class SoundEngine {
     audio.src = src;
     audio.loop = true;
     audio.preload = 'none';
-    audio.volume = 0.42;
+    audio.volume = MAIN_BGM_VOLUME;
     audio.muted = this.bgmMuted;
+    this.bgmAudio = audio;
+
+    audio.addEventListener('loadedmetadata', () => this.applyBgmStartIfNeeded());
+    audio.addEventListener('timeupdate', () => this.loopMainFromStart());
 
     audio.addEventListener('error', () => {
       // Missing audio file must never break the experience
@@ -90,8 +100,30 @@ class SoundEngine {
       this.bgmPlaying = false;
       this.notify();
     });
+  }
 
-    this.bgmAudio = audio;
+  private applyBgmStartIfNeeded() {
+    const audio = this.bgmAudio;
+    if (!audio || this.bgmScene === 'memories') return;
+    if (!Number.isFinite(audio.duration) || audio.currentTime >= MAIN_BGM_START_SECONDS) return;
+    try {
+      audio.currentTime = Math.min(MAIN_BGM_START_SECONDS, Math.max(0, audio.duration - 0.1));
+    } catch {
+      // Seeking before metadata is ready is harmless; loadedmetadata will retry.
+    }
+  }
+
+  private loopMainFromStart() {
+    const audio = this.bgmAudio;
+    if (!audio || this.bgmScene === 'memories' || !audio.loop) return;
+    if (!Number.isFinite(audio.duration) || audio.duration <= MAIN_BGM_START_SECONDS) return;
+    if (audio.currentTime >= audio.duration - 0.35) {
+      try {
+        audio.currentTime = MAIN_BGM_START_SECONDS;
+      } catch {
+        // Ignore seek failures on partially loaded media.
+      }
+    }
   }
 
   setMemoriesBgm(src: string) {
@@ -109,16 +141,37 @@ class SoundEngine {
     const wasPlaying = !this.bgmAudio.paused;
     this.bgmAudio.pause();
     this.bgmAudio.src = nextSrc;
+    this.bgmAudio.volume = scene === 'memories' ? MEMORIES_BGM_VOLUME : MAIN_BGM_VOLUME;
     this.bgmAudio.load();
-    if (wasPlaying) {
+    if (!this.bgmSuspended) this.applyBgmStartIfNeeded();
+    if (wasPlaying && !this.bgmSuspended) {
       void this.bgmAudio.play().catch(() => {
         // Autoplay may be blocked or the file may be unavailable; stay quiet.
       });
     }
   }
 
+  /** Stops the soundtrack while an arcade game is open, and resumes it on exit. */
+  setBgmSuspended(suspended: boolean) {
+    if (!this.bgmAudio || this.bgmSuspended === suspended) return;
+    this.bgmSuspended = suspended;
+
+    if (suspended) {
+      this.bgmPausedByGame = !this.bgmAudio.paused;
+      if (this.bgmPausedByGame) this.bgmAudio.pause();
+      return;
+    }
+
+    if (this.bgmPausedByGame) {
+      this.bgmPausedByGame = false;
+      void this.bgmAudio.play().catch(() => {
+        // Autoplay may be blocked; stay quiet.
+      });
+    }
+  }
+
   async toggleBgmPlay(): Promise<void> {
-    if (!this.bgmAudio || !this.bgmAvailable) return;
+    if (!this.bgmAudio || !this.bgmAvailable || this.bgmSuspended) return;
     if (this.bgmPlaying) {
       this.bgmAudio.pause();
     } else {
@@ -133,7 +186,7 @@ class SoundEngine {
   }
 
   async tryStartBgmOnUserGesture(): Promise<void> {
-    if (!this.bgmAudio || !this.bgmAvailable || this.bgmMuted || this.bgmPlaying) return;
+    if (!this.bgmAudio || !this.bgmAvailable || this.bgmSuspended || this.bgmMuted || this.bgmPlaying) return;
     try {
       await this.bgmAudio.play();
     } catch {
