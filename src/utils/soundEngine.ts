@@ -20,6 +20,7 @@ const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
 type BgmScene = 'main' | 'arcade' | 'memories';
 
 const MAIN_BGM_START_SECONDS = 110; // 1:50
+const ARCADE_BGM_START_SECONDS = 10;
 const BGM_VOLUME: Record<BgmScene, number> = {
   main: 0.42,
   arcade: 0.52,
@@ -264,10 +265,37 @@ class SoundEngine {
     this.memoriesAudio = this.createBgmElement(src, BGM_VOLUME.memories);
   }
 
+  private applyArcadeStartIfNeeded() {
+    const audio = this.arcadeAudio;
+    if (!audio) return;
+    if (!Number.isFinite(audio.duration) || audio.currentTime >= ARCADE_BGM_START_SECONDS) return;
+    try {
+      audio.currentTime = Math.min(ARCADE_BGM_START_SECONDS, Math.max(0, audio.duration - 0.1));
+    } catch {
+      // Seeking before metadata is ready is harmless; loadedmetadata will retry.
+    }
+  }
+
+  private loopArcadeFromStart() {
+    const audio = this.arcadeAudio;
+    if (!audio || !audio.loop) return;
+    if (!Number.isFinite(audio.duration) || audio.duration <= ARCADE_BGM_START_SECONDS) return;
+    if (audio.currentTime >= audio.duration - 0.35) {
+      try {
+        audio.currentTime = ARCADE_BGM_START_SECONDS;
+      } catch {
+        // Ignore seek failures on partially loaded media.
+      }
+    }
+  }
+
   setArcadeBgm(src: string) {
     if (this.arcadeAudio) return;
     this.arcadeBgmSrc = src;
-    this.arcadeAudio = this.createBgmElement(src, BGM_VOLUME.arcade);
+    const audio = this.createBgmElement(src, BGM_VOLUME.arcade);
+    audio.addEventListener('loadedmetadata', () => this.applyArcadeStartIfNeeded());
+    audio.addEventListener('timeupdate', () => this.loopArcadeFromStart());
+    this.arcadeAudio = audio;
   }
 
   /** Crossfades the soundtrack between the story and the arcade chapter. */
@@ -282,6 +310,7 @@ class SoundEngine {
     if (!incoming || !outgoing || outgoing === incoming) return;
 
     if (scene === 'main' && !this.bgmSuspended) this.applyBgmStartIfNeeded();
+    if (scene === 'arcade' && !this.bgmSuspended) this.applyArcadeStartIfNeeded();
 
     const shouldPlay = wasPlaying && !(this.bgmSuspended && scene !== 'arcade');
     this.crossfadeBgm(outgoing, incoming, shouldPlay);
