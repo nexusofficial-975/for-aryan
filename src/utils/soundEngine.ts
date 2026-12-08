@@ -19,7 +19,7 @@ const SESSION_KEY_SFX_MUTED = 'aryan20_sfx_muted';
 
 type BgmScene = 'main' | 'arcade' | 'memories';
 
-const MAIN_BGM_START_SECONDS = 110; // 1:50
+const MAIN_BGM_START_SECONDS = 112; // 1:52
 const ARCADE_BGM_START_SECONDS = 10;
 const BGM_VOLUME: Record<BgmScene, number> = {
   main: 0.42,
