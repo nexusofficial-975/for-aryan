@@ -80,7 +80,7 @@ export function FinalMessagePage({
             <div className="col-start-1 row-start-1">{firstPhoto}</div>
 
             <div className="col-start-2 row-start-1 self-center">
-              <h1 className="font-display text-2xl font-semibold leading-snug tracking-tight text-white">
+              <h1 className="font-display text-3xl font-semibold leading-tight tracking-tight text-white">
                 {finalMessagePage.heading}
               </h1>
             </div>
@@ -88,10 +88,10 @@ export function FinalMessagePage({
             <div className="col-span-2 row-start-2">{paragraphs}</div>
 
             <footer className="col-start-1 row-start-3 self-center border-t border-[#172B4D]/12 pt-4">
-              <p className="font-display text-2xl font-semibold leading-snug text-white">
+              <p className="font-display text-3xl font-semibold leading-tight text-white">
                 {finalMessagePage.closingLine}
               </p>
-              <p className="mt-2 text-sm font-medium leading-snug text-[#F3D299]">
+              <p className="mt-2 text-base font-medium leading-snug text-[#F3D299]">
                 {finalMessagePage.signatureLine}
               </p>
             </footer>
