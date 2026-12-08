@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { SITE_CONTENT } from '../../data/content';
+import { assetUrl } from '../../utils/assetUrl';
 
 const HEADLINE_LINES = ['Happy 20th', 'Birthday, Aryan'];
 
@@ -75,7 +76,7 @@ export function HeroSection() {
         {/* Side portrait — the one warm image beside the hero. */}
         <figure className="hero-side-photo relative w-full max-w-none justify-self-center lg:max-w-[220px] lg:justify-self-end">
           <img
-            src="/assets/images/hero/hero-side.webp"
+            src={assetUrl("/assets/images/hero/hero-side.webp")}
             alt="Aryan at a celebration in December 2026"
             loading="eager"
             decoding="async"

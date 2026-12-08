@@ -1,17 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Play, RotateCcw, Heart, Check } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
+import { assetUrl } from '../utils/assetUrl';
 
 /** 8 different kitten images — each used twice for pairs */
 const CAT_IMAGES = [
-  '/assets/images/kittens/1018095060757941451.webp',
-  '/assets/images/kittens/1058134874966152925.webp',
-  '/assets/images/kittens/1062075524624783160.webp',
-  '/assets/images/kittens/1079667710680497215.webp',
-  '/assets/images/kittens/856809897893075212.webp',
-  '/assets/images/kittens/beluga%20cat.webp',
-  '/assets/images/kittens/jaga%20kebersihan%20lingkungan.webp',
-  '/assets/images/kittens/muhehehehehe%F0%9F%98%8E.webp',
+  assetUrl('/assets/images/kittens/1018095060757941451.webp'),
+  assetUrl('/assets/images/kittens/1058134874966152925.webp'),
+  assetUrl('/assets/images/kittens/1062075524624783160.webp'),
+  assetUrl('/assets/images/kittens/1079667710680497215.webp'),
+  assetUrl('/assets/images/kittens/856809897893075212.webp'),
+  assetUrl('/assets/images/kittens/beluga%20cat.webp'),
+  assetUrl('/assets/images/kittens/jaga%20kebersihan%20lingkungan.webp'),
+  assetUrl('/assets/images/kittens/muhehehehehe%F0%9F%98%8E.webp'),
 ];
 
 interface Card {

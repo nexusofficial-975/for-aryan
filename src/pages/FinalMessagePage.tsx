@@ -1,6 +1,7 @@
 import { RotateCcw, Lock } from 'lucide-react';
 import { SITE_CONTENT } from '../data/content';
 import { soundEngine } from '../utils/soundEngine';
+import { assetUrl } from '../utils/assetUrl';
 
 interface FinalMessagePageProps {
   onRestartJourney: () => void;
@@ -34,7 +35,7 @@ export function FinalMessagePage({
           {/* First frame: top-left on phones, top of the side column on desktop. */}
           <figure className="order-1 w-[68%] max-w-[260px] self-start lg:order-2 lg:col-start-2 lg:row-start-1 lg:w-auto lg:max-w-none lg:self-auto">
             <img
-              src="/assets/images/final/letter-01.webp"
+              src={assetUrl("/assets/images/final/letter-01.webp")}
               alt="Aryan posing at a decorated celebration"
               loading="lazy"
               decoding="async"
@@ -72,7 +73,7 @@ export function FinalMessagePage({
           {/* Second frame: bottom-right on phones, below the first on desktop. */}
           <figure className="order-3 w-[68%] max-w-[260px] self-end lg:order-3 lg:col-start-2 lg:row-start-2 lg:w-auto lg:max-w-none lg:self-auto">
             <img
-              src="/assets/images/final/letter-02.webp"
+              src={assetUrl("/assets/images/final/letter-02.webp")}
               alt="Aryan in front of a floral celebration backdrop"
               loading="lazy"
               decoding="async"

@@ -1,3 +1,5 @@
+import { assetUrl } from '../utils/assetUrl';
+
 export interface MemoryItem {
   id: string;
   title: string;
@@ -103,7 +105,7 @@ export const SITE_CONTENT: SiteContent = {
         id: 'memory-01',
         title: 'Memory One',
         date: 'A moment to keep',
-        image: '/assets/images/memories/memory-03.webp',
+        image: assetUrl('/assets/images/memories/memory-03.webp'),
         suggestedAssetPath: '/assets/images/memories/memory-03.webp',
         note: 'A frame from the story we are still writing. Add the little details that made this day yours.',
         isPlaceholder: false,
@@ -113,7 +115,7 @@ export const SITE_CONTENT: SiteContent = {
         id: 'memory-02',
         title: 'Memory Two',
         date: 'A moment to keep',
-        image: '/assets/images/memories/memory-02.webp',
+        image: assetUrl('/assets/images/memories/memory-02.webp'),
         suggestedAssetPath: '/assets/images/memories/memory-02.webp',
         note: 'Some moments stay with you without asking. This one belongs right here.',
         isPlaceholder: false,
@@ -123,7 +125,7 @@ export const SITE_CONTENT: SiteContent = {
         id: 'memory-03',
         title: 'Memory Three',
         date: 'A moment to keep',
-        image: '/assets/images/memories/memory-01.webp',
+        image: assetUrl('/assets/images/memories/memory-01.webp'),
         suggestedAssetPath: '/assets/images/memories/memory-01.webp',
         note: 'The ordinary days turn out to be the ones we look back on most fondly.',
         isPlaceholder: false,
@@ -133,7 +135,7 @@ export const SITE_CONTENT: SiteContent = {
         id: 'memory-04',
         title: 'Memory Four',
         date: 'A moment to keep',
-        image: '/assets/images/memories/memory-04.webp',
+        image: assetUrl('/assets/images/memories/memory-04.webp'),
         suggestedAssetPath: '/assets/images/memories/memory-04.webp',
         note: 'Another page in the album — proof that the best chapters are the ones shared.',
         isPlaceholder: false,
@@ -143,7 +145,7 @@ export const SITE_CONTENT: SiteContent = {
         id: 'memory-05',
         title: 'Memory Five',
         date: 'A moment to keep',
-        image: '/assets/images/memories/memory-05.webp',
+        image: assetUrl('/assets/images/memories/memory-05.webp'),
         suggestedAssetPath: '/assets/images/memories/memory-05.webp',
         note: 'A place for one more memory. Swap the photo or rewrite this note whenever you like.',
         isPlaceholder: false,
@@ -167,11 +169,11 @@ export const SITE_CONTENT: SiteContent = {
 
   audio: {
     /** Plays from the lock screen through the birthday chapter. */
-    bgmSrc: '/assets/audio/ruposh.mp3',
+    bgmSrc: assetUrl('/assets/audio/ruposh.mp3'),
     /** Takes over for the whole arcade chapter, including during games. */
-    arcadeBgmSrc: '/assets/audio/aizo.mp3',
+    arcadeBgmSrc: assetUrl('/assets/audio/aizo.mp3'),
     /** Switches in when the Memories chapter opens. */
-    memoriesBgmSrc: '/assets/audio/ek-aisa.mp3',
+    memoriesBgmSrc: assetUrl('/assets/audio/ek-aisa.mp3'),
     bgmLabel: 'Birthday Soundtrack',
   },
 };
