@@ -2,6 +2,8 @@ import { useCallback, useRef, useState } from 'react';
 import { ArrowLeft, Heart, RotateCcw, Send } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
 
+const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xzegdzgg';
+
 interface QuizQuestion {
   id: number;
   question: string;
@@ -47,6 +49,26 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
     setPhase('playing');
   }, []);
 
+  const [submitting, setSubmitting] = useState(false);
+
+  const sendToFormspree = useCallback(async (allAnswers: string[]) => {
+    try {
+      const body = {
+        'How well do you know me?': allAnswers[0],
+        "What's our funniest memory?": allAnswers[1],
+        'Who is the bigger foodie? 🍕': allAnswers[2],
+        _replyto: 'ffkartick53@gmail.com',
+      };
+      await fetch(FORMSPREE_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch {
+      // Silently fail — don't block the user experience
+    }
+  }, []);
+
   const handleSubmit = useCallback(() => {
     if (answers[currentIndex].trim() === '') return;
     soundEngine.playSfx('win');
@@ -56,15 +78,20 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
     // Auto-advance after a short pause
     setTimeout(() => {
       if (currentIndex >= QUESTIONS.length - 1) {
-        setPhase('complete');
-        soundEngine.playSfx('win');
-        onComplete(score + POINTS_PER_ANSWER);
+        setSubmitting(true);
+        // Send all three answers to Formspree
+        sendToFormspree(answers).finally(() => {
+          setSubmitting(false);
+          setPhase('complete');
+          soundEngine.playSfx('win');
+          onComplete(score + POINTS_PER_ANSWER);
+        });
       } else {
         setCurrentIndex((prev) => prev + 1);
         setSubmitted(false);
       }
     }, 1200);
-  }, [answers, currentIndex, score, onComplete]);
+  }, [answers, currentIndex, score, onComplete, sendToFormspree]);
 
   const handleAnswerChange = useCallback((idx: number, value: string) => {
     setAnswers((prev) => {
