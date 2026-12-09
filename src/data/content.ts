@@ -120,7 +120,7 @@ export const SITE_CONTENT: SiteContent = {
         date: 'A moment to keep',
         image: assetUrl('/assets/images/memories/memory-02.webp'),
         suggestedAssetPath: '/assets/images/memories/memory-02.webp',
-        note: 'Every laugh we\'ve shared, every silly joke, every 3am conversation — they\'re all my favorite chapters. 💖 🎀',
+        note: 'Every laugh we\'ve shared, every silly joke, places where we hung out... They\'re all my favourite chapters... 💖 🎀',
         isPlaceholder: false,
         composition: 'editorial-right',
       },
