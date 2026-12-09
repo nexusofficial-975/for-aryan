@@ -22,6 +22,10 @@ const QUESTIONS: QuizQuestion[] = [
     id: 3,
     question: "Who is the bigger foodie? 🍕",
   },
+  {
+    id: 4,
+    question: "What's one thing about you that you think someone might secretly find really special?",
+  },
 ];
 
 const POINTS_PER_ANSWER = 10;
@@ -34,17 +38,17 @@ interface QuizTimeProps {
 export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [answers, setAnswers] = useState<string[]>(['', '', '']);
+  const [answers, setAnswers] = useState<string[]>(['', '', '', '']);
   const [phase, setPhase] = useState<'instructions' | 'playing' | 'complete'>('instructions');
   const [submitted, setSubmitted] = useState(false);
 
-  const answerRefs = useRef<(HTMLTextAreaElement | null)[]>([null, null, null]);
+  const answerRefs = useRef<(HTMLTextAreaElement | null)[]>([null, null, null, null]);
 
   const startQuiz = useCallback(() => {
     soundEngine.playSfx('click');
     setCurrentIndex(0);
     setScore(0);
-    setAnswers(['', '', '']);
+    setAnswers(['', '', '', '']);
     setSubmitted(false);
     setPhase('playing');
   }, []);
@@ -57,6 +61,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
         'How well do you know me?': allAnswers[0],
         "What's our funniest memory?": allAnswers[1],
         'Who is the bigger foodie? 🍕': allAnswers[2],
+        "What's one thing about you that you think someone might secretly find really special?": allAnswers[3],
         _replyto: 'ffkartick53@gmail.com',
       };
       await fetch(FORMSPREE_ENDPOINT, {
