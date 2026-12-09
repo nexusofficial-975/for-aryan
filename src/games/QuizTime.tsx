@@ -260,6 +260,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
             </div>
           )}
         </div>
+      </div>
 
       <div className="mt-4 flex items-center justify-between">
         <span className="text-xs font-medium text-white/70">
