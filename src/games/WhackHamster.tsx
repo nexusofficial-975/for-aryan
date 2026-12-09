@@ -13,11 +13,13 @@ interface HoleState {
   hit: boolean;
   missFlash: boolean;
   imageIndex: number;
+  spawnId: number;
 }
 
 const ROUND_SECONDS = 25;
 const HOLE_COUNT = 9;
 
+// Pre-load all hamster images at module level
 const HAMSTER_MODULES = import.meta.glob('./hamsters replacement/hamster-*.webp', {
   eager: true,
   query: '?url',
@@ -33,6 +35,7 @@ function createInitialHoles(): HoleState[] {
     hit: false,
     missFlash: false,
     imageIndex: 0,
+    spawnId: 0,
   }));
 }
 
@@ -43,12 +46,21 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
   const [hits, setHits] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
 
+  // Refs for stable access in callbacks
+  const holesRef = useRef(holes);
   const scoreRef = useRef(0);
+  const hitsRef = useRef(0);
   const completedRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const spawnRef = useRef<number | null>(null);
   const hideTimeoutsRef = useRef<number[]>([]);
   const lastImageRef = useRef(-1);
+  const spawnIdCounter = useRef(0);
+
+  // Keep refs in sync with state
+  useEffect(() => {
+    holesRef.current = holes;
+  }, [holes]);
 
   const clearAllTimers = useCallback(() => {
     if (timerRef.current !== null) {
@@ -69,6 +81,15 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
     return () => clearAllTimers();
   }, [clearAllTimers]);
 
+  // Pre-warm the sound engine for punch SFX
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const audio = new Audio(new URL('./hamsters replacement/punch-gaming-sound-effect-hd_RzlG1GE.mp3', import.meta.url).href);
+      audio.preload = 'auto';
+      audio.volume = 0.55;
+    }
+  }, []);
+
   const scheduleNextHamster = useCallback((remainingSecRef: { current: number }) => {
     const delay = 420 + Math.random() * 380;
     spawnRef.current = window.setTimeout(() => {
@@ -87,15 +108,18 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
           .filter((i) => i !== -1);
         if (inactiveIndices.length === 0) return prev;
         const chosen = inactiveIndices[Math.floor(Math.random() * inactiveIndices.length)];
+        const newSpawnId = ++spawnIdCounter.current;
         const next = prev.map((h, idx) =>
-          idx === chosen ? { active: true, hit: false, missFlash: false, imageIndex } : h
+          idx === chosen ? { active: true, hit: false, missFlash: false, imageIndex, spawnId: newSpawnId } : h
         );
 
         const stayDuration = 760 + Math.random() * 420;
         const hideId = window.setTimeout(() => {
           setHoles((curr) =>
             curr.map((h, idx) =>
-              idx === chosen ? { ...h, active: false, hit: false } : h
+              idx === chosen && h.spawnId === newSpawnId
+                ? { ...h, active: false, hit: false, spawnId: 0 }
+                : h
             )
           );
         }, stayDuration);
@@ -112,8 +136,10 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
     clearAllTimers();
     soundEngine.playSfx('click');
     scoreRef.current = 0;
+    hitsRef.current = 0;
     completedRef.current = false;
     lastImageRef.current = -1;
+    spawnIdCounter.current = 0;
     setScore(0);
     setHits(0);
     setTimeLeft(ROUND_SECONDS);
@@ -141,24 +167,42 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
     scheduleNextHamster(remainingRef);
   }, [clearAllTimers, onComplete, scheduleNextHamster]);
 
-  const handleHoleTap = (index: number) => {
+  const handleHoleTap = useCallback((index: number) => {
     if (phase !== 'playing') return;
-    const target = holes[index];
+    
+    // Use ref to get current holes state (avoids stale closure)
+    const target = holesRef.current[index];
+    if (!target) return;
+    
     const result = evaluateHamsterTap(target);
 
     if (result.scored) {
+      // Play sound IMMEDIATELY before any state updates
       soundEngine.playSfx('punch');
+      
       scoreRef.current += result.pointsDelta;
+      hitsRef.current += 1;
       setScore(scoreRef.current);
-      setHits((h) => h + 1);
+      setHits(hitsRef.current);
+      
       setHoles((prev) =>
-        prev.map((h, i) => (i === index ? { ...h, hit: true } : h))
+        prev.map((h, i) =>
+          i === index && h.spawnId === target.spawnId
+            ? { ...h, hit: true, active: false }
+            : h
+        )
       );
+      
+      // Clear the hit visual after a brief moment
       const clearId = window.setTimeout(() => {
         setHoles((prev) =>
-          prev.map((h, i) => (i === index ? { ...h, active: false, hit: false } : h))
+          prev.map((h, i) =>
+            i === index && h.spawnId === target.spawnId
+              ? { ...h, hit: false, spawnId: 0 }
+              : h
+          )
         );
-      }, 220);
+      }, 180);
       hideTimeoutsRef.current.push(clearId);
     } else if (!target.active) {
       soundEngine.playSfx('miss');
@@ -172,7 +216,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
       }, 200);
       hideTimeoutsRef.current.push(flashId);
     }
-  };
+  }, [phase]);
 
   if (phase === 'instructions') {
     return (
@@ -256,7 +300,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
               type="button"
               onClick={() => handleHoleTap(idx)}
               aria-label={hole.active ? `Funny face in burrow ${idx + 1}` : `Empty burrow ${idx + 1}`}
-              className={`relative flex h-28 sm:h-32 flex-col items-center justify-end overflow-hidden rounded-2xl border transition-[transform,opacity,border-color,background-color] duration-300 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3D299] ${
+              className={`relative flex h-28 sm:h-32 flex-col items-center justify-end overflow-hidden rounded-2xl border transition-[transform,opacity,border-color,background-color] duration-200 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F3D299] ${
                 hole.missFlash
                   ? 'border-[#F3D299]/60 bg-[#0E1B33]'
                   : 'border-white/15 bg-[#132442] hover:border-white/30 hover-lift'
@@ -269,7 +313,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
               ) : null}
 
               <div
-                className={`relative z-10 transition-[transform,opacity,border-color,background-color] duration-300 ${
+                className={`relative z-10 transition-[transform,opacity] duration-150 ${
                   hole.active
                     ? hole.hit
                       ? 'translate-y-2 scale-90'
