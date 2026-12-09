@@ -43,11 +43,9 @@ export function BirthdayPage({
         <ScrollFormBlock direction="up">
           <div className="surface-card p-6 sm:p-8">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#172B4D]/10 pb-3">
-              {SITE_CONTENT.birthdayPage.messageTitle && (
-                <h2 className="font-display text-2xl font-semibold sm:text-3xl">
-                  {SITE_CONTENT.birthdayPage.messageTitle}
-                </h2>
-              )}
+              <h2 className="font-display text-2xl font-semibold sm:text-3xl">
+                Happy 20th Birthday, Aryan
+              </h2>
               {SITE_CONTENT.birthdayPage.isMessagePlaceholder ? (
                 <span className="text-xs font-medium text-white/60">
                   Placeholder · Editable in src/data/content.ts
