@@ -104,7 +104,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
 
       setHoles((prev) => {
         const inactiveIndices = prev
-          .map((h, i) => (!h.active ? i : -1))
+          .map((h, i) => (!h.active && h.spawnId === 0 ? i : -1))
           .filter((i) => i !== -1);
         if (inactiveIndices.length === 0) return prev;
         const chosen = inactiveIndices[Math.floor(Math.random() * inactiveIndices.length)];
