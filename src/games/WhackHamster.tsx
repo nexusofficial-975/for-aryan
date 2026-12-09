@@ -39,12 +39,28 @@ function createInitialHoles(): HoleState[] {
   }));
 }
 
+// Preload all hamster images as Image objects so they're ready instantly
+const hamsterImageObjects = HAMSTER_IMAGES.map((src) => {
+  const img = new Image();
+  img.src = src;
+  return img;
+});
+
 export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
   const [phase, setPhase] = useState<'instructions' | 'playing' | 'complete'>('instructions');
   const [holes, setHoles] = useState<HoleState[]>(createInitialHoles);
   const [score, setScore] = useState(0);
   const [hits, setHits] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
+
+  // Ensure images are preloaded when component mounts
+  useEffect(() => {
+    hamsterImageObjects.forEach((img) => {
+      if (!img.complete) {
+        img.decode?.().catch(() => {});
+      }
+    });
+  }, []);
 
   // Refs for stable access in callbacks
   const holesRef = useRef(holes);
