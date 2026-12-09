@@ -198,7 +198,9 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
         </p>
 
         <textarea
-          ref={(el) => (answerRefs.current[currentIndex] = el)}
+          ref={(el) => {
+            answerRefs.current[currentIndex] = el;
+          }}
           value={answers[currentIndex]}
           onChange={(e) => handleAnswerChange(currentIndex, e.target.value)}
           onKeyDown={(e) => handleKeyDown(e, currentIndex)}
