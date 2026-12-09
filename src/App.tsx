@@ -60,8 +60,9 @@ export default function App() {
 
   // Settle game state first: leaving a game must resume music before any
   // stage-driven crossfade decides whether the next track should play.
+  // Only suspend music for Quiz Time; Whack and Memory keep the arcade banger playing.
   useEffect(() => {
-    soundEngine.setBgmSuspended(activeGame !== null);
+    soundEngine.setBgmSuspended(activeGame === 'quiz');
   }, [activeGame]);
 
   useEffect(() => {
