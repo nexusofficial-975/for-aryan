@@ -83,7 +83,7 @@ export const SITE_CONTENT: SiteContent = {
     eyebrow: 'December 11, 2026 · Turning 20',
     heading: 'Happy 20th Birthday, Aryan',
     subheading: 'A milestone chapter — twenty years, celebrated one stage at a time.',
-    messageTitle: 'A Note to Begin',
+    messageTitle: '',
     messagePlaceholder: [
       'May all your dreams come true,',
       'You deserve all the happiness in the world.',
