@@ -23,12 +23,18 @@ import { FinalMessagePage } from './pages/FinalMessagePage';
 const STAR_COUNT = 3000;
 const STAR_LAYERS = 3;
 
+const STAGE_KEY = 'aryan20_stage';
+
 export default function App() {
   const [stage, setStage] = useState<AppStage>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('autostart') === '1') {
         return 'birthday';
+      }
+      const saved = sessionStorage.getItem(STAGE_KEY);
+      if (saved && ['lock', 'birthday', 'arcade', 'memories', 'message', 'arcade-playing'].includes(saved)) {
+        return saved as AppStage;
       }
     }
     return 'lock';
@@ -65,6 +71,13 @@ export default function App() {
         ? 'arcade'
         : 'main';
     soundEngine.setBgmScene(scene);
+  }, [stage]);
+
+  // Persist stage across refreshes (but not lock - that should reset if user explicitly goes back)
+  useEffect(() => {
+    if (stage !== 'lock') {
+      sessionStorage.setItem(STAGE_KEY, stage);
+    }
   }, [stage]);
 
   useEffect(() => {
