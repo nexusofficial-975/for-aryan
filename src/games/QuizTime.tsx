@@ -1,59 +1,28 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, RotateCcw, Heart, Check, X } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { ArrowLeft, Heart, RotateCcw, Send } from 'lucide-react';
 import { soundEngine } from '../utils/soundEngine';
 
 interface QuizQuestion {
   id: number;
   question: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
 }
 
 const QUESTIONS: QuizQuestion[] = [
   {
     id: 1,
-    question: "What is Aryan turning on December 11, 2026?",
-    options: ['18', '19', '20', '21'],
-    correctIndex: 2,
-    explanation: 'Aryan is turning 20 — his twentieth birthday!',
+    question: 'How well do you know me?',
   },
   {
     id: 2,
-    question: "Who created this birthday experience for Aryan?",
-    options: ['Aryan', 'Jiya', 'A friend', 'A cousin'],
-    correctIndex: 1,
-    explanation: 'Jiya crafted this special space just for Aryan.',
+    question: "What's our funniest memory?",
   },
   {
     id: 3,
-    question: 'What is the secret phrase to unlock the celebration?',
-    options: ['happybirthday', 'itsmearyan', 'aryan20', 'jiya20'],
-    correctIndex: 1,
-    explanation: 'The passcode is "itsmearyan" — playful and personal.',
-  },
-  {
-    id: 4,
-    question: 'How many mini-games are in the arcade?',
-    options: ['2', '3', '4', '5'],
-    correctIndex: 2,
-    explanation: 'There are 3 games: Whack the Hamster, Quiz Time, and Memory Card Game.',
-  },
-  {
-    id: 5,
-    question: "What is the closing line of Jiya's letter?",
-    options: [
-      'Happy 20th Birthday, Aryan.',
-      'Best wishes.',
-      'See you soon.',
-      'Love always.',
-    ],
-    correctIndex: 0,
-    explanation: '"Happy 20th Birthday, Aryan." — straight from Jiya\'s heart.',
+    question: "Who is the bigger foodie? 🍕",
   },
 ];
 
-const TIME_PER_QUESTION = 10;
+const POINTS_PER_ANSWER = 10;
 
 interface QuizTimeProps {
   onComplete: (score: number) => void;
@@ -63,96 +32,57 @@ interface QuizTimeProps {
 export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
-  const [timeLeft, setTimeLeft] = useState(TIME_PER_QUESTION);
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [isAnswered, setIsAnswered] = useState(false);
-  const [isCorrect, setIsCorrect] = useState(false);
+  const [answers, setAnswers] = useState<string[]>(['', '', '']);
   const [phase, setPhase] = useState<'instructions' | 'playing' | 'complete'>('instructions');
+  const [submitted, setSubmitted] = useState(false);
 
-  const timerRef = useRef<number | null>(null);
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-  }, []);
-
-  useEffect(() => {
-    return () => clearTimer();
-  }, [clearTimer]);
+  const answerRefs = useRef<(HTMLTextAreaElement | null)[]>([null, null, null]);
 
   const startQuiz = useCallback(() => {
-    clearTimer();
     soundEngine.playSfx('click');
     setCurrentIndex(0);
     setScore(0);
-    setSelectedIndex(null);
-    setIsAnswered(false);
-    setIsCorrect(false);
+    setAnswers(['', '', '']);
+    setSubmitted(false);
     setPhase('playing');
-    setTimeLeft(TIME_PER_QUESTION);
-  }, [clearTimer]);
+  }, []);
 
-  const nextQuestion = useCallback(() => {
-    if (currentIndex >= QUESTIONS.length - 1) {
-      clearTimer();
-      setPhase('complete');
-      soundEngine.playSfx('win');
-      onComplete(score);
-      return;
-    }
-    clearTimer();
-    setCurrentIndex((prev) => prev + 1);
-    setSelectedIndex(null);
-    setIsAnswered(false);
-    setIsCorrect(false);
-    setTimeLeft(TIME_PER_QUESTION);
-  }, [currentIndex, clearTimer, score, onComplete]);
+  const handleSubmit = useCallback(() => {
+    if (answers[currentIndex].trim() === '') return;
+    soundEngine.playSfx('win');
+    setScore((prev) => prev + POINTS_PER_ANSWER);
+    setSubmitted(true);
 
-  const selectAnswer = useCallback(
-    (optionIndex: number) => {
-      if (isAnswered) return;
-      const question = QUESTIONS[currentIndex];
-      const correct = optionIndex === question.correctIndex;
-      setIsAnswered(true);
-      setIsCorrect(correct);
-      setSelectedIndex(optionIndex);
-
-      if (correct) {
-        setScore((prev) => prev + 10);
+    // Auto-advance after a short pause
+    setTimeout(() => {
+      if (currentIndex >= QUESTIONS.length - 1) {
+        setPhase('complete');
         soundEngine.playSfx('win');
+        onComplete(score + POINTS_PER_ANSWER);
       } else {
-        soundEngine.playSfx('error');
+        setCurrentIndex((prev) => prev + 1);
+        setSubmitted(false);
       }
+    }, 1200);
+  }, [answers, currentIndex, score, onComplete]);
 
-      clearTimer();
-      setTimeout(() => {
-        nextQuestion();
-      }, 1500);
+  const handleAnswerChange = useCallback((idx: number, value: string) => {
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[idx] = value;
+      return next;
+    });
+  }, []);
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>, idx: number) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSubmit();
+      }
     },
-    [currentIndex, isAnswered, clearTimer, nextQuestion]
+    [handleSubmit]
   );
-
-  useEffect(() => {
-    if (phase !== 'playing' || isAnswered) return;
-    timerRef.current = window.setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearTimer();
-          setIsAnswered(true);
-          setIsCorrect(false);
-          setTimeout(() => nextQuestion(), 1000);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearTimer();
-  }, [phase, isAnswered, clearTimer, nextQuestion]);
-
-  const question = QUESTIONS[currentIndex];
-  const progress = ((currentIndex + 1) / QUESTIONS.length) * 100;
 
   if (phase === 'instructions') {
     return (
@@ -167,9 +97,9 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
           Quiz Time
         </h2>
         <ul className="mt-5 space-y-2.5 text-sm leading-relaxed text-white/85">
-          <li>1. Read each question carefully and pick the right answer.</li>
-          <li>2. You have 10 seconds per question.</li>
-          <li>3. Answer all 5 questions to complete the quiz.</li>
+          <li>1. Three open-ended questions — no right or wrong answers.</li>
+          <li>2. Take your time, no timer.</li>
+          <li>3. Each answer earns 10 points.</li>
         </ul>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <button
@@ -177,7 +107,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
             onClick={startQuiz}
             className="btn-gold inline-flex items-center gap-2 hover-lift"
           >
-            <Play className="h-4 w-4" />
+            <Heart className="h-4 w-4" />
             <span>Start Quiz</span>
           </button>
           <button
@@ -197,7 +127,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
   }
 
   if (phase === 'complete') {
-    const percentage = Math.round((score / (QUESTIONS.length * 10)) * 100);
+    const percentage = Math.round((score / (QUESTIONS.length * POINTS_PER_ANSWER)) * 100);
     return (
       <div className="mx-auto max-w-xl surface-card p-6 sm:p-8 text-center animate-page-enter">
         <Heart className="mb-3 w-12 h-12 text-[#F3D299] animate-heart-beat" />
@@ -208,7 +138,7 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
           You scored <span className="text-[#F3D299] font-bold">{score}</span> points
         </p>
         <p className="mt-1 text-sm text-white/75">
-          {percentage}% correct — {percentage >= 80 ? 'Aryan would be proud!' : 'Almost perfect!'}
+          {percentage}% — every answer was perfect!
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
@@ -234,6 +164,10 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
       </div>
     );
   }
+
+  const question = QUESTIONS[currentIndex];
+  const progress = ((currentIndex + 1) / QUESTIONS.length) * 100;
+  const isLast = currentIndex === QUESTIONS.length - 1;
 
   return (
     <div className="mx-auto max-w-xl surface-card p-4 sm:p-6 animate-page-enter">
@@ -262,51 +196,30 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
         <p className="font-display text-xl font-semibold text-white mb-4">
           {question.question}
         </p>
-        <div className="space-y-2">
-          {question.options.map((option, idx) => {
-            const isSelected = selectedIndex === idx;
-            const isCorrect = idx === question.correctIndex;
-            const showResult = isAnswered && (isSelected || isCorrect);
-            const isWrong = isSelected && !isCorrect;
-            return (
-              <button
-                key={idx}
-                type="button"
-                disabled={isAnswered}
-                onClick={() => selectAnswer(idx)}
-                className={`w-full text-left px-5 py-4 rounded-xl border transition-[transform,opacity,border-color,background-color] duration-300 ${
-                  isAnswered
-                    ? isCorrect
-                      ? 'border-[#F3D299] bg-[#F3D299]/20 text-white'
-                      : isWrong
-                      ? 'border-[#FF7A18] bg-[#FF7A18]/10 text-white'
-                      : 'border-white/15 bg-[#172B4D] text-white/80'
-                    : 'border-white/15 bg-[#1F3863] text-white hover:border-[#F3D299]/50 hover:bg-[#29487D] hover-lift'
-                }`}
-              >
-                {showResult && isCorrect && <Check className="w-4 h-4 mr-2" />}
-                {showResult && isWrong && <X className="w-4 h-4 mr-2" />}
-                {option}
-              </button>
-            );
-          })}
-        </div>
-        {isAnswered && question.explanation && (
-          <p className="mt-3 text-sm text-[#FBE3B3] animate-soft-fade-in">
-            {isCorrect ? 'Correct! ' : 'Wrong answer. '}{question.explanation}
-          </p>
+
+        <textarea
+          ref={(el) => (answerRefs.current[currentIndex] = el)}
+          value={answers[currentIndex]}
+          onChange={(e) => handleAnswerChange(currentIndex, e.target.value)}
+          onKeyDown={(e) => handleKeyDown(e, currentIndex)}
+          placeholder="Type your answer here…"
+          disabled={submitted}
+          className="w-full min-h-[120px] p-4 rounded-xl border border-white/15 bg-[#172B4D] text-white placeholder:text-white/40 focus:outline-none focus:border-[#F3D299]/50 resize-none transition-[border-color] duration-200"
+          style={{ fontFamily: 'inherit', fontSize: '1rem', lineHeight: '1.6' }}
+        />
+
+        {submitted && (
+          <div className="mt-3 flex items-center gap-2 text-sm text-[#F3D299] animate-soft-fade-in">
+            <Heart className="w-4 h-4" />
+            <span>Saved! +{POINTS_PER_ANSWER} points</span>
+          </div>
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
-        <span className="text-xs font-medium text-white/70 tabular-nums">
-          {timeLeft}s
+      <div className="mt-4 flex items-center justify-between">
+        <span className="text-xs font-medium text-white/70">
+          {submitted ? (isLast ? 'Quiz complete…' : 'Next question…') : 'Press Enter to submit'}
         </span>
-        {isAnswered ? (
-          <span className="text-xs font-medium text-[#F3D299]">
-            Next question…
-          </span>
-        ) : null}
       </div>
 
       <div className="mt-4 flex justify-end">
