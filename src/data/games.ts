@@ -32,7 +32,7 @@ export const ARCADE_GAMES: GameMeta[] = [
       'You have 10 seconds per question.',
       'Answer all 5 questions to complete the quiz.',
     ],
-    accentLabel: '5 Questions',
+    accentLabel: '4 Questions',
   },
   {
     id: 'memory',
