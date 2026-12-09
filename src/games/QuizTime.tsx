@@ -229,30 +229,41 @@ export function QuizTime({ onComplete, onExit }: QuizTimeProps) {
           {question.question}
         </p>
 
-        <textarea
-          ref={(el) => {
-            answerRefs.current[currentIndex] = el;
-          }}
-          value={answers[currentIndex]}
-          onChange={(e) => handleAnswerChange(currentIndex, e.target.value)}
-          onKeyDown={(e) => handleKeyDown(e, currentIndex)}
-          placeholder="Type your answer here…"
-          disabled={submitted}
-          className="w-full min-h-[120px] p-4 rounded-xl border border-white/15 bg-[#172B4D] text-white placeholder:text-white/40 focus:outline-none focus:border-[#F3D299]/50 resize-none transition-[border-color] duration-200"
-          style={{ fontFamily: 'inherit', fontSize: '1rem', lineHeight: '1.6' }}
-        />
+        <div className="flex flex-col gap-3">
+          <textarea
+            ref={(el) => {
+              answerRefs.current[currentIndex] = el;
+            }}
+            value={answers[currentIndex]}
+            onChange={(e) => handleAnswerChange(currentIndex, e.target.value)}
+            onKeyDown={(e) => handleKeyDown(e, currentIndex)}
+            placeholder="Type your answer here…"
+            disabled={submitted || submitting}
+            className="w-full min-h-[120px] p-4 rounded-xl border border-white/15 bg-[#172B4D] text-white placeholder:text-white/40 focus:outline-none focus:border-[#F3D299]/50 resize-none transition-[border-color] duration-200"
+            style={{ fontFamily: 'inherit', fontSize: '1rem', lineHeight: '1.6' }}
+          />
 
-        {submitted && (
-          <div className="mt-3 flex items-center gap-2 text-sm text-[#F3D299] animate-soft-fade-in">
-            <Heart className="w-4 h-4" />
-            <span>Saved! +{POINTS_PER_ANSWER} points</span>
-          </div>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={handleSubmit}
+            disabled={submitted || submitting || answers[currentIndex].trim() === ''}
+            className="w-full btn-gold inline-flex items-center justify-center gap-2 hover-lift disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Send className="h-4 w-4" />
+            <span>{submitted ? (isLast ? 'Submitting…' : 'Saved!') : 'Submit Answer'}</span>
+          </button>
+
+          {submitted && !submitting && (
+            <div className="flex items-center gap-2 text-sm text-[#F3D299] animate-soft-fade-in">
+              <Heart className="w-4 h-4" />
+              <span>Saved! +{POINTS_PER_ANSWER} points</span>
+            </div>
+          )}
+        </div>
 
       <div className="mt-4 flex items-center justify-between">
         <span className="text-xs font-medium text-white/70">
-          {submitted ? (isLast ? 'Quiz complete…' : 'Next question…') : 'Press Enter to submit'}
+          {submitted ? (isLast ? 'Quiz complete…' : 'Next question…') : 'Press Enter or tap Submit'}
         </span>
       </div>
 
