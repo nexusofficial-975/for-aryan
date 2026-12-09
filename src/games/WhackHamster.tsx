@@ -322,6 +322,7 @@ export function WhackHamster({ onComplete, onExit }: WhackHamsterProps) {
                 }`}
               >
                 <img
+                  key={hole.spawnId}
                   src={HAMSTER_IMAGES[hole.imageIndex % HAMSTER_IMAGES.length]}
                   alt=""
                   aria-hidden="true"
