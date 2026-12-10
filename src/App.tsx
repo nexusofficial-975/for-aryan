@@ -9,7 +9,6 @@ import { ALL_GAME_IDS, isArcadeUnlocked, markGameCompleted } from './utils/stage
 import { soundEngine } from './utils/soundEngine';
 import { AudioBar, type AppStage } from './components/common/AudioBar';
 import { ConfettiCanvas } from './components/common/ConfettiCanvas';
-import { DevPanel } from './components/common/DevPanel';
 import { FloatingParticles } from './components/common/FloatingParticles';
 import { PageTransition } from './components/common/PageTransition';
 import { useReducedMotion } from './hooks/useReducedMotion';
@@ -23,18 +22,12 @@ import { FinalMessagePage } from './pages/FinalMessagePage';
 const STAR_COUNT = 3000;
 const STAR_LAYERS = 3;
 
-const STAGE_KEY = 'aryan20_stage';
-
 export default function App() {
   const [stage, setStage] = useState<AppStage>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       if (params.get('autostart') === '1') {
         return 'birthday';
-      }
-      const saved = sessionStorage.getItem(STAGE_KEY);
-      if (saved && ['lock', 'birthday', 'arcade', 'memories', 'message', 'arcade-playing'].includes(saved)) {
-        return saved as AppStage;
       }
     }
     return 'lock';
@@ -46,7 +39,6 @@ export default function App() {
   const [confettiBurstKey, setConfettiBurstKey] = useState(0);
   const [displayStage, setDisplayStage] = useState<AppStage>('lock');
   const [contentVisible, setContentVisible] = useState(true);
-  const [devMode, setDevMode] = useState(false);
   const reducedMotion = useReducedMotion();
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -72,13 +64,6 @@ export default function App() {
         ? 'arcade'
         : 'main';
     soundEngine.setBgmScene(scene);
-  }, [stage]);
-
-  // Persist stage across refreshes (but not lock - that should reset if user explicitly goes back)
-  useEffect(() => {
-    if (stage !== 'lock') {
-      sessionStorage.setItem(STAGE_KEY, stage);
-    }
   }, [stage]);
 
   useEffect(() => {
@@ -298,25 +283,6 @@ export default function App() {
     ];
   };
 
-  const enableDevMode = () => {
-    setDevMode(true);
-    setCompletedGames(new Set(ALL_GAME_IDS));
-  };
-
-  const disableDevMode = () => setDevMode(false);
-
-  const devGoTo = (nextStage: AppStage) => {
-    clearTransitionTimers();
-    setActiveGame(null);
-    setCompletedGames(new Set(ALL_GAME_IDS));
-    setIsTransitioning(false);
-    setContentVisible(true);
-    setDisplayStage(nextStage);
-    setStage(nextStage);
-    setConfettiBurstKey(0);
-    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
-  };
-
   const handleCompleteGame = (gameId: GameId) => {
     setCompletedGames((prev) => markGameCompleted(prev, gameId));
   };
@@ -400,13 +366,6 @@ export default function App() {
           />
         ) : null}
       </div>
-
-      <DevPanel
-        enabled={devMode}
-        onEnable={enableDevMode}
-        onDisable={disableDevMode}
-        onGoTo={devGoTo}
-      />
 
       <PageTransition isTransitioning={isTransitioning} pageName={displayStage} onTransitionEnd={() => {}} />
     </div>
