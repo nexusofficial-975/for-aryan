@@ -161,13 +161,15 @@ export const SITE_CONTENT: SiteContent = {
     eyebrow: 'A Personal Letter',
     heading: 'For Your Twentieth Year',
     paragraphs: [
-      '[Placeholder — Jiya’s final personal birthday message for Aryan will be placed here.]',
-      '[Placeholder — Update the `finalMessagePage.paragraphs` array in `src/data/content.ts` with Jiya’s exact words. The layout is tuned for comfortable reading measure and calm, uninterrupted focus.]',
-      '[Placeholder — Add as many paragraphs as Jiya wishes; spacing and typography will adapt naturally.]',
+      'Happy birthday my fav person 💗💌',
+      'Bagwan ji gives you all the happiness you deserve, all your dreams come true and you never lose that beautiful smile. Stay the same crazy, caring and amazing person you are.',
+      'No matter how much we fight, tease each other or irritate one another, you\'ll always be a very special part of my life.',
+      'To more memories, endless bakchodi, random outings and countless stories together. Happy Birthday once again, my favourite soul! ❤️✨',
+      'And haan, don\'t ever change. You\'re one of my favourite people, always! 🧿',
     ],
-    isPlaceholder: true,
-    closingLine: 'Happy 20th Birthday, Aryan.',
-    signatureLine: 'With love, Jiya (Placeholder Signature)',
+    isPlaceholder: false,
+    closingLine: 'With all my love, always.',
+    signatureLine: 'Jiya 💗',
   },
 
   audio: {
